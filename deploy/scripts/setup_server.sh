@@ -10,7 +10,7 @@
 #                            and printed ONCE at the end (only when the database user is created)
 #
 # What it does: system packages, Node 20, the `fatoora` user, PostgreSQL 16 database + user, Redis on localhost
-# only, the firewall (Oracle iptables + ufw), the nginx site and the systemd units.
+# only, the firewall (iptables, persisted with netfilter-persistent), the nginx site and the systemd units.
 # It does NOT start the app: that is deploy.sh, after you have filled in /srv/fatoora-connect/.env.
 set -euo pipefail
 
@@ -54,7 +54,7 @@ apt-get update -y
 echo "iptables-persistent iptables-persistent/autosave_v4 boolean false" | debconf-set-selections
 echo "iptables-persistent iptables-persistent/autosave_v6 boolean false" | debconf-set-selections
 apt-get install -y \
-    ca-certificates curl gnupg git openssl cron gettext-base ufw \
+    ca-certificates curl gnupg git openssl cron gettext-base \
     python3.12 python3.12-venv python3-dev build-essential libpq-dev libxml2-dev libxslt1-dev libffi-dev libssl-dev \
     postgresql-16 redis-server nginx certbot python3-certbot-nginx \
     iptables iptables-persistent netfilter-persistent
@@ -140,15 +140,12 @@ open_port() {
     fi
     echo "iptables: opened port $port."
 }
+# Only iptables is used (no ufw: it conflicts with the iptables-persistent / netfilter-persistent that Oracle images ship).
+# SSH first, so a mistake here can never lock you out.
+open_port 22
 open_port 80
 open_port 443
 netfilter-persistent save
-
-# ufw: SSH first, so enabling it can never lock you out.
-ufw allow 22/tcp
-ufw allow 80/tcp
-ufw allow 443/tcp
-ufw --force enable
 
 # --- 7. nginx and systemd units -------------------------------------------------------------------------------
 step "nginx site"
