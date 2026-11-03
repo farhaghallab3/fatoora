@@ -361,3 +361,76 @@ def test_management_command_requires_otp_outside_sandbox(egs_unit):
     egs_unit.organization.save()
     with pytest.raises(CommandError):
         call_command("zatca_onboard", str(egs_unit.pk))
+
+
+# --- VAT groups: the member TIN -----------------------------------------------------------------------------
+
+GROUP_VAT = "399999999910003"  # the 11th digit is 1: a VAT group
+
+
+@pytest.fixture
+def group_org(make_org):
+    return make_org(name="Group Member Co", vat_number=GROUP_VAT)
+
+
+@pytest.fixture
+def group_owner(group_org, make_user):
+    return jwt_client(make_user(group_org))
+
+
+def test_vat_group_error_is_plain_language_without_field_names():
+    from core.errors import bilingual
+
+    message = bilingual("vat_group_tin_required")
+    for text in (message["message_en"], message["message_ar"]):
+        assert "vat_group_member_tin" not in text and "_" not in text
+        assert "10" in text
+
+
+def test_unit_of_a_vat_group_needs_the_member_tin_when_created(group_owner, group_org):
+    missing = group_owner.post("/api/v1/egs-units/", {"name": "POS"}, format="json")
+    assert missing.status_code == 400
+    assert missing.json()["errors"]["vat_group_member_tin"]["code"] == "vat_group_tin_field_required"
+    bad = group_owner.post("/api/v1/egs-units/", {"name": "POS", "vat_group_member_tin": "12345"}, format="json")
+    assert bad.status_code == 400 and "vat_group_member_tin" in bad.json()["errors"]
+    ok = group_owner.post("/api/v1/egs-units/", {"name": "POS", "vat_group_member_tin": "3123456789"}, format="json")
+    assert ok.status_code == 201 and ok.json()["vat_group_member_tin"] == "3123456789"
+
+
+def test_normal_organizations_do_not_need_a_tin(owner_client):
+    assert owner_client.post("/api/v1/egs-units/", {"name": "POS"}, format="json").status_code == 201
+
+
+def test_tin_of_a_vat_group_unit_cannot_be_blanked(group_owner, group_org):
+    unit = EGSUnit.objects.create(organization=group_org, name="POS", vat_group_member_tin="3123456789")
+    response = group_owner.patch(f"/api/v1/egs-units/{unit.pk}/", {"vat_group_member_tin": ""}, format="json")
+    assert response.status_code == 400
+    assert group_owner.patch(f"/api/v1/egs-units/{unit.pk}/", {"name": "Renamed"}, format="json").status_code == 200
+
+
+def test_csr_fails_then_succeeds_after_the_tin_is_set_through_the_api(group_owner, group_org):
+    unit = EGSUnit.objects.create(organization=group_org, name="POS")  # created before the TIN was required
+    first = group_owner.post(f"/api/v1/egs-units/{unit.pk}/generate-csr/", {}, format="json")
+    assert first.status_code == 400 and first.json()["code"] == "vat_group_tin_required"
+    unit.refresh_from_db()
+    assert unit.onboarding_error["code"] == "vat_group_tin_required"
+
+    saved = group_owner.patch(f"/api/v1/egs-units/{unit.pk}/", {"vat_group_member_tin": "3123456789"}, format="json")
+    assert saved.status_code == 200
+    assert saved.json()["onboarding_error"] is None  # the stale failure is cleared
+
+    second = group_owner.post(f"/api/v1/egs-units/{unit.pk}/generate-csr/", {}, format="json")
+    assert second.status_code == 200 and second.json()["status"] == "csr_generated"
+    from cryptography import x509
+
+    csr = x509.load_pem_x509_csr(second.json()["csr"].encode())
+    assert "3123456789" in csr.subject.rfc4514_string()  # the member TIN is the organizational unit
+
+
+def test_only_owner_or_admin_can_set_the_tin(group_org, make_user):
+    unit = EGSUnit.objects.create(organization=group_org, name="POS")
+    viewer = jwt_client(make_user(group_org, role=Membership.Role.VIEWER))
+    assert viewer.patch(f"/api/v1/egs-units/{unit.pk}/", {"vat_group_member_tin": "3123456789"}, format="json").status_code == 403
+    admin = jwt_client(make_user(group_org, role=Membership.Role.ADMIN))
+    assert admin.patch(f"/api/v1/egs-units/{unit.pk}/", {"vat_group_member_tin": "3123456789"}, format="json").status_code == 200
+    assert api_key_client(group_org).patch(f"/api/v1/egs-units/{unit.pk}/", {"vat_group_member_tin": "3123456789"}, format="json").status_code == 403

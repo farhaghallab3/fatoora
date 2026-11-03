@@ -12,7 +12,7 @@ vi.mock('../../api/services')
 import * as services from '../../api/services'
 
 const unit = (status: OnboardingStatus, extra: Partial<EGSUnit> = {}): EGSUnit => ({
-  id: 1, name: 'Riyadh Branch', common_name: '', serial_number: 's', invoice_types: 'both', onboarding_status: status, onboarding_error: null,
+  id: 1, name: 'Riyadh Branch', common_name: '', vat_group_member_tin: '', serial_number: 's', invoice_types: 'both', onboarding_status: status, onboarding_error: null,
   onboarded_at: null, certificate_expires_at: null, icv_counter: 0, has_private_key: true, has_compliance_csid: false, has_production_csid: false,
   credentials_need_attention: false, queue_paused_at: null, queue_pause_reason: '', is_active: true, created_at: '2026-11-01T00:00:00Z', ...extra,
 })
@@ -187,5 +187,88 @@ describe('OnboardingPage resumes in the right place', () => {
     renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1', auth: makeAuth('viewer') })
     expect(await screen.findByRole('button', { name: 'Generate request' })).toBeDisabled()
     expect(screen.getByText('Finishing onboarding needs the owner or admin role.')).toBeInTheDocument()
+  })
+
+  describe('VAT groups (11th digit of the VAT number is 1)', () => {
+    const GROUP_VAT = '399999999910003'
+    const withVat = (vat: string) => {
+      const auth = makeAuth()
+      auth.organization = { ...auth.organization!, vat_number: vat }
+      return auth
+    }
+
+    it('create step: the member TIN field is shown only for a VAT group, and it is required', async () => {
+      vi.mocked(services.listUnits).mockResolvedValue([])
+      const user = userEvent.setup()
+      const { unmount } = renderApp(<Routes><Route path="/onboarding" element={<OnboardingPage />} /></Routes>, { route: '/onboarding', auth: withVat('300000000000003') })
+      await screen.findByRole('button', { name: 'Create unit and continue' })
+      expect(screen.queryByLabelText(/VAT group member TIN/)).not.toBeInTheDocument()
+      unmount()
+
+      vi.mocked(services.createUnit).mockResolvedValue(unit('not_started', { vat_group_member_tin: '3123456789' }))
+      renderApp(<Routes><Route path="/onboarding" element={<OnboardingPage />} /></Routes>, { route: '/onboarding', auth: withVat(GROUP_VAT) })
+      const field = await screen.findByLabelText('VAT group member TIN (10 digits)')
+      expect(screen.getByText(/VAT group is a set of related companies/)).toBeInTheDocument()
+      await user.type(screen.getByLabelText('Unit name'), 'Branch')
+      await user.click(screen.getByRole('button', { name: 'Create unit and continue' }))
+      expect(await screen.findByText('This field is required')).toBeInTheDocument() // empty TIN
+      expect(services.createUnit).not.toHaveBeenCalled()
+      await user.type(field, '12345')
+      await user.click(screen.getByRole('button', { name: 'Create unit and continue' }))
+      expect(await screen.findByText("The member's TIN must be 10 digits")).toBeInTheDocument() // too short
+      expect(services.createUnit).not.toHaveBeenCalled()
+      await user.clear(field)
+      await user.type(field, '3123456789')
+      await user.click(screen.getByRole('button', { name: 'Create unit and continue' }))
+      await waitFor(() => expect(services.createUnit).toHaveBeenCalledWith({ name: 'Branch', invoice_types: 'both', vat_group_member_tin: '3123456789' }))
+    })
+
+    it('CSR step: a unit created without the TIN gets an inline fix (no dead-end, no raw field name), then the request can be generated', async () => {
+      const stale = { code: 'vat_group_tin_required', message_en: 'Set vat_group_member_tin to the 10-digit TIN.', message_ar: 'أدخل الرقم في الحقل vat_group_member_tin' }
+      let current = unit('not_started', { onboarding_error: stale })
+      vi.mocked(services.getUnit).mockImplementation(async () => current)
+      vi.mocked(services.getOnboarding).mockResolvedValue(info('not_started', false))
+      vi.mocked(services.updateUnit).mockImplementation(async (_id, body) => {
+        current = { ...current, vat_group_member_tin: body.vat_group_member_tin ?? '', onboarding_error: null } // the backend clears the stale error
+        return current
+      })
+      vi.mocked(services.generateCsr).mockResolvedValue({ status: 'csr_generated', csr: 'PEM' })
+      const user = userEvent.setup()
+      renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1', auth: withVat(GROUP_VAT) })
+
+      expect(await screen.findByTestId('vat-group-fix')).toBeInTheDocument()
+      expect(screen.getByText("The member's TIN is missing")).toBeInTheDocument()
+      expect(document.body.textContent).not.toContain('vat_group_member_tin') // the stored raw message is never shown
+      const generate = screen.getByRole('button', { name: 'Generate request' })
+      expect(generate).toBeDisabled()
+
+      await user.type(screen.getByLabelText('VAT group member TIN (10 digits)'), '31234')
+      await user.click(screen.getByRole('button', { name: 'Save the number' }))
+      expect(await screen.findByText("The member's TIN must be 10 digits")).toBeInTheDocument()
+      expect(services.updateUnit).not.toHaveBeenCalled()
+
+      await user.type(screen.getByLabelText('VAT group member TIN (10 digits)'), '56789')
+      await user.click(screen.getByRole('button', { name: 'Save the number' }))
+      await waitFor(() => expect(services.updateUnit).toHaveBeenCalledWith(1, { vat_group_member_tin: '3123456789' }))
+      await waitFor(() => expect(screen.queryByTestId('vat-group-fix')).not.toBeInTheDocument())
+      const again = screen.getByRole('button', { name: 'Generate request' })
+      expect(again).toBeEnabled()
+      await user.click(again)
+      await waitFor(() => expect(services.generateCsr).toHaveBeenCalledWith(1))
+    })
+
+    it('CSR step: no TIN field for a normal organization, nor for a VAT-group unit that already has its TIN', async () => {
+      vi.mocked(services.getOnboarding).mockResolvedValue(info('not_started', false))
+      vi.mocked(services.getUnit).mockResolvedValue(unit('not_started'))
+      const first = renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1', auth: withVat('300000000000003') })
+      expect(await screen.findByRole('button', { name: 'Generate request' })).toBeEnabled()
+      expect(screen.queryByTestId('vat-group-fix')).not.toBeInTheDocument()
+      first.unmount()
+
+      vi.mocked(services.getUnit).mockResolvedValue(unit('not_started', { vat_group_member_tin: '3123456789' }))
+      renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1', auth: withVat(GROUP_VAT) })
+      expect(await screen.findByRole('button', { name: 'Generate request' })).toBeEnabled()
+      expect(screen.queryByTestId('vat-group-fix')).not.toBeInTheDocument()
+    })
   })
 })

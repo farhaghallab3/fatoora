@@ -11,6 +11,9 @@ import { SelectField, TextField } from '../../components/ui/Field'
 import { errorBody, errorMessage, pick } from '../../lib/errors'
 import { formatDateTime, type Lang } from '../../lib/format'
 import * as v from '../../lib/validators'
+import { isVatGroup } from '../../lib/vat'
+import { useAuth } from '../../auth/useAuth'
+import { VatGroupTinField, VatGroupTinFix } from './VatGroupTin'
 import { expectedChecks } from './steps'
 
 /** The backend message in the current language plus ZATCA's own detail, when ZATCA answered. */
@@ -55,18 +58,25 @@ function PanelShell({ icon, title, children }: { icon: React.ReactNode; title: s
 }
 
 // --- 1. create ---------------------------------------------------------------------------------------------
-export function CreatePanel({ onCreated, hasOnboardedUnits }: { onCreated: (unit: EGSUnit) => void; hasOnboardedUnits: boolean }) {
+export function CreatePanel({ onCreated, hasOnboardedUnits, vatGroup = false }: { onCreated: (unit: EGSUnit) => void; hasOnboardedUnits: boolean; vatGroup?: boolean }) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
   const [types, setTypes] = useState<InvoiceTypes>('both')
+  const [tin, setTin] = useState('')
   const [error, setError] = useState('')
-  const create = useMutation({ mutationFn: () => services.createUnit({ name: name.trim(), invoice_types: types }), onSuccess: onCreated })
+  const [tinError, setTinError] = useState('')
+  const create = useMutation({
+    mutationFn: () => services.createUnit({ name: name.trim(), invoice_types: types, ...(vatGroup ? { vat_group_member_tin: tin.trim() } : {}) }),
+    onSuccess: onCreated,
+  })
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const problem = v.text(name)
+    const tinProblem = vatGroup ? v.tin(tin) : null // VAT group (11th digit of the VAT number is 1): the member TIN is required
     setError(problem ? t(problem) : '')
-    if (!problem) create.mutate()
+    setTinError(tinProblem ? t(tinProblem) : '')
+    if (!problem && !tinProblem) create.mutate()
   }
 
   return (
@@ -80,6 +90,7 @@ export function CreatePanel({ onCreated, hasOnboardedUnits }: { onCreated: (unit
           <option value="standard_only">{t('onboarding.create.standard_only')}</option>
           <option value="simplified_only">{t('onboarding.create.simplified_only')}</option>
         </SelectField>
+        {vatGroup && <VatGroupTinField className="sm:col-span-2" value={tin} onChange={setTin} error={tinError} />}
         <div className="sm:col-span-2">
           <Button type="submit" loading={create.isPending}>{t('onboarding.create.submit')}</Button>
           <PanelError error={create.error} />
@@ -92,14 +103,23 @@ export function CreatePanel({ onCreated, hasOnboardedUnits }: { onCreated: (unit
 // --- 2. CSR ---------------------------------------------------------------------------------------------------
 export function CsrPanel({ unit, onDone, canWrite }: { unit: EGSUnit; onDone: () => void; canWrite: boolean }) {
   const { t } = useTranslation()
+  const { organization } = useAuth()
   const generate = useMutation({ mutationFn: () => services.generateCsr(unit.id), onSuccess: onDone })
+  // A VAT-group unit without the member TIN cannot get a CSR. Instead of a dead-end error, the TIN is asked for right here.
+  const needsTin = isVatGroup(organization?.vat_number) && !unit.vat_group_member_tin
+  const storedIsTinError = unit.onboarding_error?.code === 'vat_group_tin_required'
+  const tinErrorFromRequest = errorBody(generate.error)?.code === 'vat_group_tin_required'
   return (
     <PanelShell icon={<ShieldCheck className="size-5" />} title={t('onboarding.csr.title')}>
       <p className="text-sm text-slate-600">{t('onboarding.csr.body')}</p>
-      <StoredError error={unit.onboarding_error} />
+      {needsTin ? (
+        <div className="mt-4"><VatGroupTinFix unit={unit} canWrite={canWrite} onSaved={onDone} /></div>
+      ) : (
+        !storedIsTinError && <StoredError error={unit.onboarding_error} />
+      )}
       <div className="mt-5">
-        <Button onClick={() => generate.mutate()} loading={generate.isPending} disabled={!canWrite}>{t('onboarding.csr.submit')}</Button>
-        <PanelError error={generate.error} />
+        <Button onClick={() => generate.mutate()} loading={generate.isPending} disabled={!canWrite || needsTin}>{t('onboarding.csr.submit')}</Button>
+        {!tinErrorFromRequest && <PanelError error={generate.error} />}
       </div>
     </PanelShell>
   )

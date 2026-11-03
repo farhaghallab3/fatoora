@@ -117,6 +117,7 @@ export interface EGSUnit {
   id: number
   name: string
   common_name: string
+  vat_group_member_tin: string
   serial_number: string
   invoice_types: InvoiceTypes
   onboarding_status: OnboardingStatus

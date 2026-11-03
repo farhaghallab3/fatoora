@@ -10,6 +10,7 @@ from core.validators import building_number_validator, postal_code_validator, va
 from . import calculations, services
 from .constants import EXEMPTION_REASON_CODES, TAX_PERCENT_BY_CATEGORY
 from .models import EGSUnit, Invoice, InvoiceLine, OnboardingLog, Submission, WebhookEndpoint
+from .zatca.crypto import is_vat_group
 from .zatca.messages import localize
 
 MONEY = {"max_digits": 15, "decimal_places": 2}
@@ -68,9 +69,30 @@ class EGSUnitSerializer(serializers.ModelSerializer):
         ]
 
     def validate_vat_group_member_tin(self, value):
+        value = (value or "").strip()
         if value and not (len(value) == 10 and value.isdigit()):
             raise serializers.ValidationError(bilingual("invalid", message_en="TIN must be exactly 10 digits."))
         return value
+
+    def validate(self, attrs):
+        """A VAT-group organization (11th digit of the VAT number is 1) must give the member TIN: the unit cannot be
+        onboarded without it, so it is required when the unit is created and can never be blanked afterwards."""
+        organization = self.instance.organization if self.instance else getattr(self.context.get("request"), "organization", None)
+        if organization is not None and is_vat_group(organization.vat_number):
+            creating = self.instance is None
+            if "vat_group_member_tin" in attrs or creating:
+                if not attrs.get("vat_group_member_tin"):
+                    raise serializers.ValidationError({"vat_group_member_tin": bilingual("vat_group_tin_field_required")})
+        return attrs
+
+    def update(self, instance, validated_data):
+        instance = super().update(instance, validated_data)
+        # The stored "TIN required" failure is out of date as soon as a valid TIN is saved: the user is not stuck on it.
+        error = instance.onboarding_error or {}
+        if validated_data.get("vat_group_member_tin") and error.get("code") == "vat_group_tin_required":
+            instance.onboarding_error = None
+            instance.save(update_fields=["onboarding_error", "updated_at"])
+        return instance
 
     def get_has_private_key(self, obj) -> bool:
         return bool(obj.private_key)

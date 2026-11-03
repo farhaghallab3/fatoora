@@ -14,6 +14,7 @@ export const postalCode = digits(/^\d{5}$/, 'common.validation.postal')
 export const email: Rule = (v) =>
   !v.trim() ? 'common.validation.required' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? null : 'common.validation.email'
 export const password: Rule = (v) => (!v ? 'common.validation.required' : v.length < 8 ? 'common.validation.password' : null)
+export const tin = digits(/^\d{10}$/, 'common.validation.tin') // VAT group member TIN: 10 digits
 export const otp = digits(/^\d{6}$/, 'common.validation.otp')
 export const text: Rule = (v) => (v.trim() ? null : 'common.validation.required')
 export const optional: Rule = () => null

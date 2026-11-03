@@ -7,6 +7,7 @@ import { ErrorBanner, Notice, PageHeader, Skeleton } from '../components/ui/Card
 import { ChecksPanel, CreatePanel, CsrPanel, DonePanel, OtpPanel, ProductionPanel } from '../features/onboarding/panels'
 import { Stepper } from '../features/onboarding/Stepper'
 import { stepForStatus } from '../features/onboarding/steps'
+import { isVatGroup } from '../lib/vat'
 
 export default function OnboardingPage() {
   const { t } = useTranslation()
@@ -37,7 +38,7 @@ export default function OnboardingPage() {
       <>
         <PageHeader title={t('onboarding.title')} description={t('onboarding.subtitle')} />
         <div className="mb-6"><Stepper current="create" /></div>
-        <CreatePanel hasOnboardedUnits={(units.data?.length ?? 0) > 0} onCreated={(created) => void queryClient.invalidateQueries({ queryKey: ['units'] }).then(() => navigate(`/onboarding/${created.id}`))} />
+        <CreatePanel vatGroup={isVatGroup(organization?.vat_number)} hasOnboardedUnits={(units.data?.length ?? 0) > 0} onCreated={(created) => void queryClient.invalidateQueries({ queryKey: ['units'] }).then(() => navigate(`/onboarding/${created.id}`))} />
       </>
     )
   }

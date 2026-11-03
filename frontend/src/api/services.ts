@@ -55,7 +55,8 @@ export async function downloadXml(uuid: string, kind: 'xml' | 'cleared-xml', fil
 // --- EGS units & onboarding -------------------------------------------------------------------------------
 export const listUnits = () => data(api.get<Page<EGSUnit>>('/egs-units/')).then((p) => p.results)
 export const getUnit = (id: number | string) => data(api.get<EGSUnit>(`/egs-units/${id}/`))
-export const createUnit = (body: { name: string; invoice_types: string }) => data(api.post<EGSUnit>('/egs-units/', body))
+export const createUnit = (body: { name: string; invoice_types: string; vat_group_member_tin?: string }) => data(api.post<EGSUnit>('/egs-units/', body))
+export const updateUnit = (id: number | string, body: { vat_group_member_tin?: string; name?: string }) => data(api.patch<EGSUnit>(`/egs-units/${id}/`, body))
 export const getOnboarding = (id: number | string) => data(api.get<OnboardingInfo>(`/egs-units/${id}/onboarding/`))
 export const generateCsr = (id: number | string) => data(api.post<{ status: string; csr: string }>(`/egs-units/${id}/generate-csr/`, {}))
 export const requestComplianceCsid = (id: number | string, otp: string) =>

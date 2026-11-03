@@ -173,10 +173,14 @@ CATALOG: dict[str, tuple[str, str]] = {
         "وحدة الفوترة هذه غير نشطة.",
     ),
     "vat_group_tin_required": (
-        "This organization's VAT number belongs to a VAT group (11th digit is 1). Set the EGS unit's "
-        "vat_group_member_tin to the member's 10-digit TIN.",
-        "الرقم الضريبي لهذه المنشأة يخص مجموعة ضريبية (الرقم الحادي عشر هو 1). يرجى إدخال رقم التعريف الضريبي "
-        "المكون من 10 أرقام للعضو في الحقل vat_group_member_tin لوحدة الفوترة.",
+        "This company's VAT number belongs to a VAT group (the 11th digit is 1). Enter the 10-digit tax "
+        "identification number (TIN) of the group member that uses this billing unit, then try again.",
+        "الرقم الضريبي لهذه المنشأة يخص مجموعة ضريبية (الرقم الحادي عشر هو 1). أدخل رقم التعريف الضريبي المكوّن من "
+        "10 أرقام للعضو في المجموعة الذي يستخدم وحدة الفوترة هذه، ثم أعد المحاولة.",
+    ),
+    "vat_group_tin_field_required": (
+        "This company is part of a VAT group: enter the 10-digit tax identification number (TIN) of the group member.",
+        "هذه المنشأة ضمن مجموعة ضريبية: أدخل رقم التعريف الضريبي (10 أرقام) للعضو في المجموعة.",
     ),
     "csr_value_missing": (
         "A value required for the ZATCA certificate request is missing: {field}.",

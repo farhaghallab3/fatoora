@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +7,9 @@ import * as services from '../api/services'
 import type { EGSUnit, OnboardingStatus } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/Button'
+import { Modal } from '../components/ui/Modal'
+import { VatGroupTinFix } from '../features/onboarding/VatGroupTin'
+import { isVatGroup } from '../lib/vat'
 import { Card, EmptyState, ErrorBanner, PageHeader, Skeleton } from '../components/ui/Card'
 import { useToast } from '../components/ui/toast-context'
 import { errorMessage } from '../lib/errors'
@@ -35,7 +39,9 @@ function certificateCell(unit: EGSUnit, lang: Lang, t: (key: string, o?: Record<
 export default function UnitsPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
-  const { canWrite } = useAuth()
+  const { canWrite, organization } = useAuth()
+  const vatGroup = isVatGroup(organization?.vat_number)
+  const [editing, setEditing] = useState<EGSUnit | null>(null) // the unit whose VAT group member TIN is being edited
   const toast = useToast()
   const queryClient = useQueryClient()
   const units = useQuery({ queryKey: ['units'], queryFn: services.listUnits })
@@ -80,7 +86,14 @@ export default function UnitsPage() {
                 <tbody className="divide-y divide-slate-100">
                   {units.data.map((unit) => (
                     <tr key={unit.id} data-testid={`unit-${unit.id}`}>
-                      <td className="px-4 py-3.5 font-semibold text-slate-900">{unit.name}</td>
+                      <td className="px-4 py-3.5 font-semibold text-slate-900">
+                        {unit.name}
+                        {vatGroup && (
+                          <span className={`num ltr mt-0.5 block text-start text-xs font-normal ${unit.vat_group_member_tin ? 'text-slate-500' : 'text-amber-700'}`}>
+                            {unit.vat_group_member_tin ? t('onboarding.vatGroup.tinShort', { tin: unit.vat_group_member_tin }) : t('onboarding.vatGroup.missing')}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-3.5 text-slate-600">{t(`units.types.${unit.invoice_types}`)}</td>
                       <td className="px-4 py-3.5">
                         <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_TONE[unit.onboarding_status]}`}>{t(`units.status.${unit.onboarding_status}`)}</span>
@@ -90,6 +103,7 @@ export default function UnitsPage() {
                       <td className="num px-4 py-3.5 text-end text-slate-700">{unit.icv_counter}</td>
                       <td className="px-4 py-3.5 text-end">
                         <div className="flex justify-end gap-2">
+                          {vatGroup && canWrite && <Button size="sm" variant="secondary" onClick={() => setEditing(unit)}>{t('onboarding.vatGroup.edit')}</Button>}
                           {unit.queue_paused_at && canWrite && <Button size="sm" variant="secondary" loading={resume.isPending} onClick={() => resume.mutate(unit.id)}>{t('units.resume')}</Button>}
                           <Link to={`/onboarding/${unit.id}`} className="inline-flex h-8 items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
                             {unit.onboarding_status === 'production_csid' ? t('units.open') : t('units.continue')}
@@ -103,6 +117,11 @@ export default function UnitsPage() {
             </div>
           )}
         </Card>
+      )}
+      {editing && (
+        <Modal title={t('onboarding.vatGroup.editTitle')} onClose={() => setEditing(null)}>
+          <VatGroupTinFix unit={editing} canWrite={canWrite} explain={false} onSaved={() => { setEditing(null); void queryClient.invalidateQueries({ queryKey: ['units'] }) }} />
+        </Modal>
       )}
     </>
   )

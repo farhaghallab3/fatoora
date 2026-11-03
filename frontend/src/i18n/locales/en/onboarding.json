@@ -88,5 +88,18 @@
     "zatca": "ZATCA said: {{detail}}"
   },
   "loadFailed": "Could not load the unit.",
-  "viewerOnly": "Finishing onboarding needs the owner or admin role."
+  "viewerOnly": "Finishing onboarding needs the owner or admin role.",
+  "vatGroup": {
+    "label": "VAT group member TIN (10 digits)",
+    "hint": "10 digits",
+    "help": "Your company's VAT number belongs to a VAT group (its 11th digit is 1). A VAT group is a set of related companies registered for VAT as one taxpayer, and each member has its own 10-digit tax identification number (TIN). You can find it on the member's VAT registration certificate or in its account on the ZATCA portal. ZATCA needs it to issue the billing unit's certificate.",
+    "fixTitle": "The member's TIN is missing",
+    "fixBody": "The certificate request cannot be created until you enter the 10-digit TIN of the VAT group member that uses this unit. Enter it here, save it, then press “Generate request”.",
+    "save": "Save the number",
+    "saved": "The number was saved. You can generate the request now.",
+    "edit": "Edit the number",
+    "editTitle": "VAT group member TIN",
+    "missing": "Not entered",
+    "tinShort": "Member TIN: {{tin}}"
+  }
 }

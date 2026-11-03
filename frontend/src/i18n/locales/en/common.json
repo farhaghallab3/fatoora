@@ -99,7 +99,8 @@
     "email": "Enter a valid email address",
     "password": "The password must be at least 8 characters",
     "otp": "The OTP is 6 digits",
-    "url": "Enter a valid URL starting with https://"
+    "url": "Enter a valid URL starting with https://",
+    "tin": "The member's TIN must be 10 digits"
   },
   "currency": "SAR",
   "notFound": {
