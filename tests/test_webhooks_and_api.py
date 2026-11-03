@@ -454,7 +454,7 @@ def test_api_rejected_invoice_shows_bilingual_errors(onboarded_unit, org_client,
     submission.submit_invoice(invoice.pk)
     body = org_client.get(f"/api/v1/invoices/{invoice.uuid}/").json()
     assert body["status"] == "rejected"
-    assert body["zatca_errors"] == [{"code": "invalid-invoice-hash", "category": "KSA", "message_en": "The hash is wrong", "message_ar": "قيمة هاش الفاتورة لا تطابق محتوى الفاتورة."}]
+    assert body["zatca_errors"] == [{"code": "invalid-invoice-hash", "category": "KSA", "message_en": "The hash is wrong", "message_ar": "قيمة هاش الفاتورة لا تطابق محتوى الفاتورة.", "hint_en": "", "hint_ar": ""}]
 
 
 @respx.mock

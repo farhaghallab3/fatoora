@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Check, Download, RotateCcw, Send, X } from 'lucide-react'
 import * as services from '../api/services'
+import { ZatcaMessageText } from '../components/ui/ZatcaMessageText'
 import type { InvoiceDetail, InvoiceStatus, ZatcaMessage } from '../api/types'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/Button'
@@ -62,9 +63,7 @@ function Messages({ items, tone, lang }: { items: ZatcaMessage[]; tone: 'error' 
     <ul className="space-y-2">
       {items.map((item, index) => (
         <li key={`${item.code}-${index}`} className={`rounded-lg border p-3 text-sm ${cls}`}>
-          <p className="ltr text-start text-xs font-semibold opacity-80">{item.code}</p>
-          <p className="mt-0.5">{pick(item, lang)}</p>
-          {lang === 'ar' && item.message_en && <p className="ltr mt-1 text-start text-xs opacity-70">{item.message_en}</p>}
+          <ZatcaMessageText item={item} lang={lang} />
         </li>
       ))}
     </ul>

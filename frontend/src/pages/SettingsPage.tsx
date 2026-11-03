@@ -14,11 +14,13 @@ import { errorMessage, fieldErrors } from '../lib/errors'
 import type { Lang } from '../lib/format'
 import * as v from '../lib/validators'
 
-const EDITABLE = ['name', 'name_ar', 'industry', 'street', 'building_number', 'additional_number', 'postal_code', 'district', 'city', 'province', 'short_address'] as const
+const EDITABLE = ['name', 'vat_number', 'commercial_registration_number', 'name_ar', 'industry', 'street', 'building_number', 'additional_number', 'postal_code', 'district', 'city', 'province', 'short_address'] as const
 type Editable = (typeof EDITABLE)[number]
 
 const RULES: Record<string, v.Rule> = {
   name: v.text,
+  vat_number: v.vatNumber,
+  commercial_registration_number: v.crn, // exactly 10 digits: ZATCA rejects anything else (BR-KSA-F-13)
   industry: v.text,
   street: v.text,
   building_number: v.buildingNumber,
@@ -38,6 +40,7 @@ export default function SettingsPage() {
   // What the user typed on top of the saved values: the form is the saved organization plus this draft.
   const [draft, setDraft] = useState<Partial<Record<Editable, string>>>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const sandbox = org.data?.environment === 'sandbox' // the VAT number can only be corrected while testing
   const form: Record<Editable, string> | null = org.data
     ? ({ ...Object.fromEntries(EDITABLE.map((k) => [k, String(org.data[k] ?? '')])), ...draft } as Record<Editable, string>)
     : null
@@ -66,7 +69,9 @@ export default function SettingsPage() {
   }
 
   if (org.isError) return <ErrorBanner>{t('settings.loadFailed')}</ErrorBanner>
-  const set = (name: Editable) => (e: { target: { value: string } }) => setDraft((d) => ({ ...d, [name]: e.target.value }))
+  const DIGITS_ONLY: Editable[] = ['vat_number', 'commercial_registration_number', 'building_number', 'additional_number', 'postal_code']
+  const set = (name: Editable) => (e: { target: { value: string } }) =>
+    setDraft((d) => ({ ...d, [name]: DIGITS_ONLY.includes(name) ? e.target.value.replace(/\D/g, '') : e.target.value }))
   const field = (name: Editable, extra: { ltr?: boolean; hint?: boolean; maxLength?: number } = {}) => (
     <TextField
       key={name}
@@ -94,12 +99,13 @@ export default function SettingsPage() {
               <form onSubmit={submit} noValidate className="space-y-5 p-5">
                 {!canWrite && <Notice tone="info">{t('common.viewerNotice')}</Notice>}
                 <dl className="grid gap-4 rounded-lg bg-slate-50 p-4 text-sm sm:grid-cols-3">
-                  <div><dt className="text-xs text-slate-500">{t('settings.fields.vat_number')}</dt><dd className="num ltr font-semibold">{org.data.vat_number}</dd></div>
-                  <div><dt className="text-xs text-slate-500">{t('settings.fields.commercial_registration_number')}</dt><dd className="num ltr font-semibold">{org.data.commercial_registration_number}</dd></div>
+                  {!sandbox && <div><dt className="text-xs text-slate-500">{t('settings.fields.vat_number')}</dt><dd className="num ltr font-semibold">{org.data.vat_number}</dd></div>}
                   <div><dt className="text-xs text-slate-500">{t('settings.fields.environment')}</dt><dd className="mt-0.5"><EnvBadge environment={org.data.environment} /></dd></div>
                   <p className="text-xs text-slate-500 sm:col-span-3">{t('settings.fixed')}</p>
                 </dl>
                 <div className="grid gap-4 sm:grid-cols-2">
+                  {sandbox && field('vat_number', { ltr: true, hint: true, maxLength: 15 })}
+                  {field('commercial_registration_number', { ltr: true, hint: true, maxLength: 10 })}
                   {field('name', { ltr: true })}
                   {field('name_ar')}
                   {field('industry')}

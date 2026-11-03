@@ -31,6 +31,14 @@ class OrganizationSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "is_active", "created_at", "updated_at"]
 
+    def validate_vat_number(self, value):
+        """The VAT number is bound to the ZATCA certificate, so it can only be corrected while testing (sandbox):
+        e.g. switching to ZATCA's shared test VAT number. Never once the organization is in simulation or production."""
+        if self.instance is not None and value != self.instance.vat_number:
+            if self.instance.environment != Organization.Environment.SANDBOX:
+                raise serializers.ValidationError(bilingual("vat_locked"))
+        return value
+
     def validate_environment(self, value):
         """Production needs an active paid plan: also when registering, so signing up cannot skip the plan."""
         from billing import services as billing

@@ -178,6 +178,11 @@ CATALOG: dict[str, tuple[str, str]] = {
         "الرقم الضريبي لهذه المنشأة يخص مجموعة ضريبية (الرقم الحادي عشر هو 1). أدخل رقم التعريف الضريبي المكوّن من "
         "10 أرقام للعضو في المجموعة الذي يستخدم وحدة الفوترة هذه، ثم أعد المحاولة.",
     ),
+    "vat_locked": (
+        "The VAT number is tied to the company's ZATCA certificate and cannot be changed outside the sandbox. "
+        "Contact support if it was entered wrongly.",
+        "الرقم الضريبي مرتبط بشهادة المنشأة لدى الهيئة ولا يمكن تغييره خارج بيئة التجربة. تواصل مع الدعم إذا أُدخل خطأً.",
+    ),
     "vat_group_tin_field_required": (
         "This company is part of a VAT group: enter the 10-digit tax identification number (TIN) of the group member.",
         "هذه المنشأة ضمن مجموعة ضريبية: أدخل رقم التعريف الضريبي (10 أرقام) للعضو في المجموعة.",

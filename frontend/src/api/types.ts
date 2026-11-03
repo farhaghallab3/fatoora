@@ -156,6 +156,8 @@ export interface ZatcaMessage {
   category: string
   message_en: string
   message_ar: string
+  hint_en?: string
+  hint_ar?: string
 }
 export interface ComplianceResult {
   document: string

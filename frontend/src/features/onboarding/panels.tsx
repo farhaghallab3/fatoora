@@ -11,6 +11,7 @@ import { SelectField, TextField } from '../../components/ui/Field'
 import { errorBody, errorMessage, pick } from '../../lib/errors'
 import { formatDateTime, type Lang } from '../../lib/format'
 import * as v from '../../lib/validators'
+import { ZatcaMessageText } from '../../components/ui/ZatcaMessageText'
 import { isVatGroup } from '../../lib/vat'
 import { useAuth } from '../../auth/useAuth'
 import { VatGroupTinField, VatGroupTinFix } from './VatGroupTin'
@@ -248,8 +249,8 @@ export function ChecksPanel({ unit, onDone, canWrite }: { unit: EGSUnit; onDone:
               {result && !result.passed && result.errors.length > 0 && (
                 <ul className="w-full space-y-1 ps-8 text-xs text-red-700">
                   {result.errors.map((e, i) => (
-                    <li key={i} className="ltr text-start">
-                      <span className="font-semibold">{e.code}</span> {lang === 'ar' && e.message_ar ? e.message_ar : (e.message_en ?? e.message)}
+                    <li key={i}>
+                      <ZatcaMessageText item={e} lang={lang} />
                     </li>
                   ))}
                 </ul>

@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth'
 import { ErrorBanner, Notice, PageHeader, Skeleton } from '../components/ui/Card'
 import { ChecksPanel, CreatePanel, CsrPanel, DonePanel, OtpPanel, ProductionPanel } from '../features/onboarding/panels'
 import { Stepper } from '../features/onboarding/Stepper'
+import { SandboxVatBanner } from '../components/layout/SandboxVatBanner'
 import { stepForStatus } from '../features/onboarding/steps'
 import { isVatGroup } from '../lib/vat'
 
@@ -37,6 +38,7 @@ export default function OnboardingPage() {
     return (
       <>
         <PageHeader title={t('onboarding.title')} description={t('onboarding.subtitle')} />
+        <SandboxVatBanner className="mb-4" />
         <div className="mb-6"><Stepper current="create" /></div>
         <CreatePanel vatGroup={isVatGroup(organization?.vat_number)} hasOnboardedUnits={(units.data?.length ?? 0) > 0} onCreated={(created) => void queryClient.invalidateQueries({ queryKey: ['units'] }).then(() => navigate(`/onboarding/${created.id}`))} />
       </>
@@ -52,6 +54,7 @@ export default function OnboardingPage() {
   return (
     <>
       <PageHeader title={t('onboarding.title')} description={`${unit.data.name} — ${t('onboarding.subtitle')}`} />
+      <SandboxVatBanner className="mb-4" />
       {!canWrite && <Notice tone="warning" className="mb-4">{t('onboarding.viewerOnly')}</Notice>}
       <div className="mb-6"><Stepper current={step} /></div>
       {step === 'csr' && <CsrPanel unit={unit.data} canWrite={canWrite} onDone={refresh} />}

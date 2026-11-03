@@ -108,5 +108,13 @@
     "body": "The link you opened is wrong or has moved.",
     "home": "Back to home"
   },
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "zatcaHint": "How to fix",
+  "sandboxVat": {
+    "title": "The sandbox only works with the test VAT number",
+    "body": "In the sandbox, ZATCA issues one shared test certificate that is tied to the VAT number {{test}} only. Your current number ({{vat}}) will be rejected with “certificate-permissions”. To try the integration use the test number, and when you are ready move to the simulation environment with your real number.",
+    "next": "You can put your real number back in Settings while you are in the sandbox.",
+    "action": "Use the test VAT number",
+    "done": "The VAT number was changed to the test number."
+  }
 }

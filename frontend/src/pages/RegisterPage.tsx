@@ -62,7 +62,10 @@ export default function RegisterPage() {
   const [failure, setFailure] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const set = (name: keyof Form) => (event: { target: { value: string } }) => setForm((f) => ({ ...f, [name]: event.target.value }))
+  // VAT number, CRN and the address numbers are digits only (pasting "1010 010 000" or Arabic digits must not slip through).
+  const DIGITS_ONLY: (keyof Form)[] = ['vat_number', 'commercial_registration_number', 'building_number', 'additional_number', 'postal_code']
+  const set = (name: keyof Form) => (event: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [name]: DIGITS_ONLY.includes(name) ? event.target.value.replace(/\D/g, '') : event.target.value }))
   const err = (name: string) => errors[name]
 
   const submit = async (event: FormEvent) => {

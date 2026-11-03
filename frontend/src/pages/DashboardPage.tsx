@@ -6,6 +6,7 @@ import { AlarmClock, CircleCheck, PauseCircle, RefreshCw, Rocket, ShieldAlert } 
 import * as services from '../api/services'
 import type { DashboardBrief, InvoiceStatus, StatusCounts } from '../api/types'
 import { useAuth } from '../auth/useAuth'
+import { SandboxVatBanner } from '../components/layout/SandboxVatBanner'
 import { Button } from '../components/ui/Button'
 import { Card, CardHeader, EmptyState, ErrorBanner, PageHeader, Skeleton } from '../components/ui/Card'
 import { STATUS_STYLES } from '../components/ui/status-styles'
@@ -100,6 +101,7 @@ export default function DashboardPage() {
       />
 
       <div className="space-y-4">
+        <SandboxVatBanner />
         {data && data.egs_units.onboarded === 0 && (
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-accent-200 bg-accent-50 p-5">
             <div className="flex gap-3">
