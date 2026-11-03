@@ -159,7 +159,21 @@ export default function InvoiceDetailPage() {
           <div className="space-y-4 lg:col-span-2">
             <Card>
               <CardHeader title={t('invoices.detail.lines')} />
-              <div className="overflow-x-auto">
+              {/* Phones (< 640px): one card per line. From sm up: the table, inside its own horizontal scroller. */}
+              <ul className="divide-y divide-slate-100 sm:hidden" data-testid="lines-cards">
+                {invoice.lines.map((line) => (
+                  <li key={line.line_number} className="space-y-2 px-4 py-3.5">
+                    <p className="break-words font-medium text-slate-900">{line.name}</p>
+                    {Number(line.discount) > 0 && <p className="text-xs text-slate-400">{t('invoices.detail.line.discount')}: {formatMoney(line.discount, lang)}</p>}
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+                      <div><dt className="text-xs text-slate-500">{t('invoices.detail.line.qty')} × {t('invoices.detail.line.price')}</dt><dd className="num"><bdi>{formatNumber(line.quantity, lang, 4)} × {formatMoney(line.unit_price, lang)}</bdi></dd></div>
+                      <div><dt className="text-xs text-slate-500">{t('invoices.detail.line.tax')}</dt><dd className="num"><bdi>{formatNumber(line.tax_percent, lang, 0)}% · {formatMoney(line.tax_amount, lang)}</bdi></dd></div>
+                      <div className="col-span-2 flex items-baseline justify-between gap-3 border-t border-slate-100 pt-1.5"><dt className="text-xs text-slate-500">{t('invoices.detail.line.total')}</dt><dd className="num font-semibold text-slate-900">{formatMoney(line.rounding_amount, lang)}</dd></div>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[34rem] text-sm">
                   <thead className="bg-slate-50 text-xs font-semibold text-slate-500">
                     <tr>

@@ -19,3 +19,4 @@ node_modules/
 *.pem
 logs/
 celerybeat-schedule*
+frontend/e2e/shots/

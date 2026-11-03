@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router-dom'
-import type { EGSUnit, OnboardingInfo, OnboardingStatus } from '../../api/types'
+import type { EGSUnit, Environment, OnboardingInfo, OnboardingStatus } from '../../api/types'
 import OnboardingPage from '../../pages/OnboardingPage'
 import { makeAuth, renderApp, useLanguage } from '../../test/utils'
 import { Stepper } from './Stepper'
@@ -78,10 +78,12 @@ describe('OnboardingPage resumes in the right place', () => {
     vi.mocked(services.listUnits).mockResolvedValue([])
   })
 
-  const open = (status: OnboardingStatus, hasCsr = true) => {
+  const open = (status: OnboardingStatus, hasCsr = true, environment: Environment = 'sandbox') => {
     vi.mocked(services.getUnit).mockResolvedValue(unit(status))
     vi.mocked(services.getOnboarding).mockResolvedValue(info(status, hasCsr))
-    return renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1' })
+    const auth = makeAuth()
+    auth.organization = { ...auth.organization!, environment }
+    return renderApp(<Routes><Route path="/onboarding/:unitId" element={<OnboardingPage />} /></Routes>, { route: '/onboarding/1', auth })
   }
   const currentStep = () => document.querySelector('[data-state="current"]')?.getAttribute('data-step')
 
@@ -134,9 +136,15 @@ describe('OnboardingPage resumes in the right place', () => {
     expect(screen.getByText(/رد الهيئة: OTP is expired/)).toBeInTheDocument()
   })
 
-  it('shows the sandbox OTP hint only in the sandbox', async () => {
+  it('shows the sandbox OTP hint in the sandbox', async () => {
     open('csr_generated')
     await screen.findByText(/accepts the code 123345/)
+  })
+
+  it.each(['simulation', 'production'] as const)('hides the sandbox OTP hint in %s (there the OTP comes from the Fatoora portal)', async (environment) => {
+    open('csr_generated', true, environment)
+    await screen.findByRole('button', { name: 'Request compliance CSID' }) // the OTP step is on screen
+    expect(screen.queryByText(/123345/)).not.toBeInTheDocument()
   })
 
   it('the compliance checks show every document with its result', async () => {

@@ -9,7 +9,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
       type="button"
       onClick={() => void i18n.changeLanguage(next)}
       aria-label={t('common.lang.label')}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 ${className}`}
+      className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 ${className}`}
     >
       <Languages className="size-4" />
       {t('common.lang.switchTo')}

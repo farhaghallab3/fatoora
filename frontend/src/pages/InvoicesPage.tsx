@@ -79,7 +79,27 @@ export default function InvoicesPage() {
         <ErrorBanner>{t('invoices.loadFailed')}</ErrorBanner>
       ) : (
         <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Phones (< 640px): one card per invoice. From sm up: the table, inside its own horizontal scroller. */}
+          <ul className="divide-y divide-slate-100 sm:hidden" data-testid="invoice-cards">
+            {query.isPending
+              ? Array.from({ length: 5 }, (_, i) => <li key={i} className="space-y-2 px-4 py-4"><Skeleton className="h-4 w-2/3" /><Skeleton className="h-4 w-1/2" /></li>)
+              : query.data.results.map((invoice) => (
+                  <li key={invoice.uuid}>
+                    <Link to={`/invoices/${invoice.uuid}`} className="block space-y-1.5 px-4 py-3.5 hover:bg-slate-50">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="ltr min-w-0 break-all text-start font-semibold text-accent-800">{invoice.invoice_number}</span>
+                        <span className="shrink-0"><StatusBadge status={invoice.status} /></span>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="min-w-0 text-slate-600">{t(`common.docType.${invoice.document_type}`)} · {t(`common.type.${invoice.invoice_type}`)}</span>
+                        <span className="num shrink-0 font-medium text-slate-900">{formatMoney(invoice.payable_amount, lang)}</span>
+                      </div>
+                      <div className="num text-xs text-slate-500">{formatDate(invoice.issue_date, lang)}</div>
+                    </Link>
+                  </li>
+                ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[44rem] text-sm">
               <thead className="bg-slate-50 text-xs font-semibold text-slate-500">
                 <tr>

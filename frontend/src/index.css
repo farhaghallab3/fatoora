@@ -22,6 +22,11 @@
 @layer base {
   html { font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
   body { @apply bg-slate-50 text-slate-800 antialiased; }
+  /* A grid item's default min-width is its min-content, so one wide child (a table, a long unbroken string) would
+     stretch the whole column and with it the page. Grid items may always shrink; tables scroll inside their own
+     overflow-x-auto wrapper, long strings wrap. */
+  .grid > * { min-width: 0; }
+  img, svg, video, canvas { max-width: 100%; }
   /* Amounts, hashes, IDs and code stay left-to-right inside RTL pages */
   .ltr { direction: ltr; unicode-bidi: isolate; }
   .num { font-variant-numeric: tabular-nums; }

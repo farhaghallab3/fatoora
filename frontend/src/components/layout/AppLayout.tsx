@@ -7,8 +7,11 @@ import { EnvBadge } from '../ui/StatusBadge'
 import { LanguageToggle } from './LanguageToggle'
 import { UsageBanner } from './UsageBanner'
 
+// Every item is highlighted only for its own route (NavLink matches by path prefix: /invoices/123 keeps Invoices active,
+// /onboarding/2 keeps the ZATCA onboarding active; the home route needs `end`, or it would match every page).
 const NAV = [
   { to: '/', key: 'dashboard', icon: LayoutDashboard, end: true },
+  { to: '/onboarding', key: 'onboarding', icon: Rocket },
   { to: '/invoices', key: 'invoices', icon: FileText },
   { to: '/units', key: 'units', icon: Server },
   { to: '/keys', key: 'keys', icon: KeyRound },
@@ -36,17 +39,6 @@ export function AppLayout() {
         {t('common.appName')}
       </div>
       <ul className="flex-1 space-y-1 px-3 py-2">
-        <li>
-          <NavLink
-            to="/onboarding"
-            className={({ isActive }) =>
-              `mb-2 flex items-center gap-3 rounded-lg border border-white/20 px-3 py-2 text-sm font-medium ${isActive ? 'bg-white text-accent-900' : 'bg-white/10 text-white hover:bg-white/20'}`
-            }
-          >
-            <Rocket className="size-4" />
-            {t('common.nav.onboarding')}
-          </NavLink>
-        </li>
         {NAV.map(({ to, key, icon: Icon, ...rest }) => (
           <li key={to}>
             <NavLink
@@ -72,7 +64,7 @@ export function AppLayout() {
   )
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen w-full max-w-full">
       <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
@@ -86,18 +78,20 @@ export function AppLayout() {
         </div>
       )}
 
-      <div className="lg:ps-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur sm:px-6">
+      {/* min-w-0 + overflow-x-clip: nothing inside can widen the page. clip (unlike hidden) makes no scroll container, so the
+          sticky header keeps working, and fixed layers (drawer, modals, toasts) are not clipped. */}
+      <div className="w-full min-w-0 max-w-full overflow-x-clip lg:ps-64">
+        <header className="sticky top-0 z-20 flex h-16 w-full min-w-0 items-center gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur sm:gap-3 sm:px-6">
           <button onClick={() => setOpen(true)} aria-label={t('common.nav.menu')} className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
             <Menu className="size-5" />
           </button>
-          <div className="flex min-w-0 flex-1 items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {me && me.organizations.length > 1 ? (
               <select
                 aria-label={t('common.nav.settings')}
                 value={organization?.id}
                 onChange={(event) => void switchOrganization(Number(event.target.value))}
-                className="max-w-[12rem] truncate rounded-lg border border-slate-300 bg-white py-1.5 text-sm font-medium"
+                className="min-w-0 max-w-full flex-1 truncate rounded-lg border border-slate-300 bg-white py-1.5 text-sm font-medium"
               >
                 {me.organizations.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -106,9 +100,9 @@ export function AppLayout() {
                 ))}
               </select>
             ) : (
-              <span className="truncate text-sm font-semibold text-slate-800">{organization?.name}</span>
+              <span dir="auto" className="min-w-0 truncate text-sm font-semibold text-slate-800" title={organization?.name}>{organization?.name}</span>
             )}
-            {organization && <EnvBadge environment={organization.environment} />}
+            {organization && <span className="shrink-0"><EnvBadge environment={organization.environment} /></span>}
           </div>
           <LanguageToggle />
           <div className="hidden text-end leading-tight sm:block">
@@ -116,7 +110,7 @@ export function AppLayout() {
             {organization && <div className="text-xs text-slate-500">{t(`common.roles.${organization.role}`)}</div>}
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+        <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
           <UsageBanner />
           <Outlet />
         </main>
