@@ -1,0 +1,28 @@
+[Unit]
+Description=Fatoora Connect - Celery beat (scheduled jobs: retries, crash recovery, deadline alerts)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=fatoora
+Group=fatoora
+WorkingDirectory=/srv/fatoora-connect
+EnvironmentFile=/srv/fatoora-connect/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+# Run exactly ONE beat. The schedule file lives in /var/lib/fatoora (StateDirectory), outside the git checkout.
+StateDirectory=fatoora
+ExecStart=/srv/fatoora-connect/.venv/bin/celery -A config beat \
+    --loglevel INFO \
+    --schedule /var/lib/fatoora/celerybeat-schedule \
+    --pidfile=
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/fatoora-connect /var/lib/fatoora
+
+[Install]
+WantedBy=multi-user.target

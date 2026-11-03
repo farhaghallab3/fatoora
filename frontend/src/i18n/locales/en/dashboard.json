@@ -1,0 +1,41 @@
+{
+  "title": "Home",
+  "welcome": "A quick look at how your invoices are doing with ZATCA",
+  "updated": "Updated {{time}}",
+  "periods": { "today": "Today", "last_7_days": "Last 7 days", "last_30_days": "Last 30 days" },
+  "total": "Total invoices",
+  "noUnit": {
+    "title": "Start by connecting your EGS unit",
+    "body": "Onboarding with ZATCA is not finished, and invoices cannot be signed or sent before it is. It takes a few minutes.",
+    "cta": "Start onboarding"
+  },
+  "deadline": {
+    "title": "Simplified invoices close to their reporting deadline",
+    "body": "ZATCA requires simplified invoices to be reported within {{limit}} hours of issue. These were signed more than {{threshold}} hours ago and are not reported yet.",
+    "hours": "{{hours}} h ago"
+  },
+  "paused": {
+    "title": "Submission queue paused",
+    "body": "ZATCA refused the credentials of unit “{{name}}”, so we stopped sending its invoices to avoid burning retries. Renew the production CSID or resume the queue after fixing the cause.",
+    "resume": "Resume queue",
+    "resumed": "The queue was resumed and the waiting invoices were re-queued."
+  },
+  "certificates": {
+    "title": "Certificates expiring soon",
+    "expiring": "Expires in {{days}} day(s)",
+    "expired": "Expired",
+    "body": "Renew the certificate before it expires so invoice signing does not stop.",
+    "manage": "EGS units"
+  },
+  "attention": {
+    "title": "Invoices that need your attention",
+    "rejected": "Rejected by ZATCA",
+    "rejectedHelp": "Check why it was rejected, then issue a corrected invoice.",
+    "error": "Could not be sent",
+    "errorHelp": "We could not reach ZATCA after several attempts. Open the invoice and press retry.",
+    "none": "Nothing needs your attention. Great work!",
+    "more": "and {{count}} more",
+    "viewAll": "View all"
+  },
+  "loadFailed": "Could not load the statistics."
+}

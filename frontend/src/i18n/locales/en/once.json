@@ -1,0 +1,5 @@
+{
+  "warning": "Copy the {{what}} and store it somewhere safe now. We will not show it again; if you lose it you have to create a new one.",
+  "ack": "I copied the {{what}} and stored it safely",
+  "done": "Done, close"
+}

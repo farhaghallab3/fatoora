@@ -1,0 +1,33 @@
+[Unit]
+Description=Fatoora Connect - Celery worker (ZATCA submission, webhooks)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=fatoora
+Group=fatoora
+WorkingDirectory=/srv/fatoora-connect
+EnvironmentFile=/srv/fatoora-connect/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+# -Q zatca,default: "zatca" carries invoice submissions, "default" everything else (webhooks, maintenance).
+# Concurrency 2 = one task per OCPU. --max-tasks-per-child recycles processes.
+ExecStart=/srv/fatoora-connect/.venv/bin/celery -A config worker \
+    --loglevel INFO \
+    -Q zatca,default \
+    --concurrency 2 \
+    --max-tasks-per-child 500 \
+    --hostname worker@%H
+Restart=on-failure
+RestartSec=5
+# Give a running ZATCA call time to finish before systemd kills the worker on stop / restart.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/fatoora-connect
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,98 @@
+{
+  "title": "Invoices",
+  "description": "Every invoice you sent through the API and where it stands with ZATCA.",
+  "filters": {
+    "search": "Search",
+    "searchPlaceholder": "Invoice number, external id or customer name",
+    "status": "Status",
+    "type": "Type",
+    "from": "From date",
+    "to": "To date",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Clear filters"
+  },
+  "columns": {
+    "number": "Invoice number",
+    "type": "Type",
+    "issueDate": "Issue date",
+    "amount": "Total",
+    "status": "Status",
+    "external": "External id"
+  },
+  "empty": {
+    "title": "No invoices",
+    "body": "We found no matching invoices. Send your first invoice through the API and it shows up here instantly.",
+    "filtered": "No invoices match the current filters.",
+    "cta": "How do I send an invoice?"
+  },
+  "loadFailed": "Could not load the invoices.",
+  "detail": {
+    "back": "Back to invoices",
+    "notFound": "Invoice not found.",
+    "uuid": "ID",
+    "external": "External id",
+    "issued": "Issue date and time",
+    "type": "Type",
+    "icv": "Counter (ICV)",
+    "hash": "Invoice hash",
+    "buyer": "Customer",
+    "attempts": "Attempts",
+    "nextRetry": "Next attempt",
+    "duplicate": "ZATCA answered that it already had this invoice; we treated it as success.",
+    "timeline": "Invoice journey",
+    "lines": "Lines",
+    "line": { "name": "Item", "qty": "Qty", "price": "Unit price", "discount": "Discount", "tax": "VAT", "total": "Total" },
+    "totals": {
+      "net": "Lines total",
+      "allowance": "Invoice discount",
+      "exclusive": "Total before VAT",
+      "tax": "VAT",
+      "inclusive": "Total including VAT",
+      "payable": "Amount due"
+    },
+    "zatca": "ZATCA messages",
+    "errors": "Errors",
+    "warnings": "Warnings",
+    "noMessages": "No messages from ZATCA.",
+    "qr": "QR code",
+    "qrOurs": "QR of the signed invoice",
+    "qrZatca": "QR issued by ZATCA",
+    "qrHelp": "Print it on the paper invoice or show it to the customer.",
+    "downloads": "Files",
+    "signedXml": "Signed XML",
+    "clearedXml": "Cleared XML (from ZATCA)",
+    "clearedHelp": "This is the file the buyer must receive for standard invoices.",
+    "attemptsTable": "Submission attempts",
+    "attempt": { "n": "#", "endpoint": "Endpoint", "outcome": "Outcome", "http": "HTTP", "time": "Time", "duration": "Duration" },
+    "endpoints": { "clearance": "Clearance", "reporting": "Reporting", "compliance": "Compliance" },
+    "outcomes": {
+      "in_flight": "In flight",
+      "accepted": "Accepted",
+      "duplicate": "Duplicate (accepted)",
+      "rejected": "Rejected",
+      "unauthorized": "Credentials refused",
+      "retry": "Will retry",
+      "failed": "Failed",
+      "clearance_disabled": "Clearance is off, reported instead",
+      "rate_limited": "Rate limited"
+    },
+    "lastError": "Last error",
+    "timelineSteps": {
+      "validated": "Validated",
+      "signed": "Signed",
+      "submitting": "Sent to ZATCA",
+      "final": "Result"
+    },
+    "pendingFinal": "Waiting for ZATCA",
+    "actions": {
+      "retry": "Retry",
+      "retryHelp": "The same signed invoice is sent again, unchanged.",
+      "retried": "The retry was scheduled.",
+      "submit": "Send to ZATCA",
+      "submitted": "Sending was scheduled.",
+      "downloadFailed": "Could not download the file."
+    },
+    "submitDisabled": "You chose not to submit this invoice automatically."
+  }
+}

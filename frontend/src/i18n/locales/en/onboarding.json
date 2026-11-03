@@ -1,0 +1,92 @@
+{
+  "title": "Connect to ZATCA",
+  "subtitle": "Six short steps and your EGS unit is ready to sign and send invoices. You can stop and come back any time; we resume where you left off.",
+  "steps": {
+    "create": "Create unit",
+    "csr": "Certificate request",
+    "otp": "OTP",
+    "checks": "Compliance checks",
+    "production": "Production CSID",
+    "done": "Connected"
+  },
+  "create": {
+    "title": "Create your EGS unit",
+    "body": "An EGS unit is the system or device that issues invoices for your organization (a POS, an ERP...). Each unit has its own certificate, private key and invoice counter.",
+    "name": "Unit name",
+    "namePlaceholder": "e.g. Riyadh branch",
+    "types": "Invoice types",
+    "both": "Standard and simplified",
+    "standard_only": "Standard only (B2B)",
+    "simplified_only": "Simplified only (B2C)",
+    "typesHint": "Sets which invoice types this unit may issue and how many compliance checks are required.",
+    "submit": "Create unit and continue",
+    "unitsExist": "All your units are already connected. You can add another one below."
+  },
+  "csr": {
+    "title": "Generate the certificate request (CSR)",
+    "body": "We create a secure private key for your unit (it stays encrypted on our side and is never shown) and a certificate request with your organization's details. This step is local; ZATCA is not contacted yet.",
+    "submit": "Generate request",
+    "done": "The certificate request was generated."
+  },
+  "otp": {
+    "title": "Enter the OTP from the Fatoora portal",
+    "intro": "ZATCA asks for a one-time password (OTP) from its portal to confirm that you own the organization. To get it:",
+    "how": [
+      "Sign in to the Fatoora portal with your organization's ZATCA account.",
+      "Choose “Onboard new solution unit/device”.",
+      "Select the number of units and press “Generate OTP code”.",
+      "Copy the 6-digit code. It is valid for one hour only, so enter it here right away."
+    ],
+    "portal": "Open the Fatoora portal",
+    "sandboxNote": "In the sandbox, ZATCA accepts the code 123345 without the portal.",
+    "label": "OTP",
+    "hint": "6 digits",
+    "submit": "Request compliance CSID",
+    "retryNote": "ZATCA refused the previous request. Generate a new OTP in the portal and try again."
+  },
+  "checks": {
+    "title": "Compliance checks",
+    "body": "We generate sample documents (an invoice, a credit note and a debit note per type), sign them with the compliance certificate and send them to ZATCA. They do not touch your real invoice counter. All must pass (warnings are fine).",
+    "run": "Start the checks",
+    "running": "Checking… this can take up to a minute",
+    "runAgain": "Run the checks again",
+    "pending": "Waiting",
+    "inProgress": "Checking",
+    "passed": "Passed",
+    "passedWarnings": "Passed with warnings",
+    "failed": "Failed",
+    "failedTitle": "Some checks did not pass",
+    "failedBody": "Read ZATCA's messages under each document, correct your organization details in Settings if needed, then run the checks again.",
+    "allPassed": "All checks passed.",
+    "docs": {
+      "standard_invoice": "Standard invoice",
+      "standard_credit_note": "Standard credit note",
+      "standard_debit_note": "Standard debit note",
+      "simplified_invoice": "Simplified invoice",
+      "simplified_credit_note": "Simplified credit note",
+      "simplified_debit_note": "Simplified debit note"
+    },
+    "warningsCount": "{{count}} warning(s)"
+  },
+  "production": {
+    "title": "Get the Production CSID",
+    "body": "The checks passed. Last step: we ask ZATCA for your unit's production certificate, which signs your real invoices.",
+    "submit": "Request production CSID"
+  },
+  "done": {
+    "title": "Congratulations, you are connected!",
+    "body": "Your unit can now sign invoices and send them to ZATCA. Next: create an API key and send your first invoice.",
+    "unit": "Unit",
+    "onboardedAt": "Connected on",
+    "certExpires": "Certificate expires",
+    "createKey": "Create an API key",
+    "sendInvoice": "How do I send an invoice?",
+    "dashboard": "Go to home"
+  },
+  "error": {
+    "lastError": "Last error",
+    "zatca": "ZATCA said: {{detail}}"
+  },
+  "loadFailed": "Could not load the unit.",
+  "viewerOnly": "Finishing onboarding needs the owner or admin role."
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Settings",
+  "description": "Your organization details, as they appear on invoices and are sent to ZATCA.",
+  "organization": "Organization",
+  "fixed": "The VAT number, commercial registration and environment cannot be changed here because they are tied to the ZATCA certificate. Contact support if you need to.",
+  "fields": {
+    "name": "Organization name (English)",
+    "name_ar": "Organization name (Arabic)",
+    "vat_number": "VAT number",
+    "commercial_registration_number": "Commercial registration number",
+    "environment": "Environment",
+    "street": "Street",
+    "building_number": "Building number",
+    "additional_number": "Additional number",
+    "postal_code": "Postal code",
+    "district": "District",
+    "city": "City",
+    "province": "Region",
+    "short_address": "Short address",
+    "short_addressHint": "e.g. RRRD2929 (optional)",
+    "industry": "Business activity"
+  },
+  "saved": "Settings saved.",
+  "changeNote": "Changes apply to new invoices only. The current certificate stays as it is.",
+  "account": { "title": "My account", "email": "Email", "role": "My role", "organization": "Organization" },
+  "language": { "title": "Language", "body": "Choose the interface language. It is remembered in your browser." },
+  "loadFailed": "Could not load the organization."
+}

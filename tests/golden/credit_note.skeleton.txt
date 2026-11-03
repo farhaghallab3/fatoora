@@ -1,0 +1,130 @@
+Invoice
+  ext:UBLExtensions
+    ext:UBLExtension
+      ext:ExtensionURI
+      ext:ExtensionContent
+  cbc:ProfileID
+  cbc:ID
+  cbc:UUID
+  cbc:IssueDate
+  cbc:IssueTime
+  cbc:InvoiceTypeCode name="0100000"
+  cbc:DocumentCurrencyCode
+  cbc:TaxCurrencyCode
+  cac:BillingReference
+    cac:InvoiceDocumentReference
+      cbc:ID
+  cac:AdditionalDocumentReference
+    cbc:ID
+    cbc:UUID
+  cac:AdditionalDocumentReference
+    cbc:ID
+    cac:Attachment
+      cbc:EmbeddedDocumentBinaryObject mimeCode="text/plain"
+  cac:AdditionalDocumentReference
+    cbc:ID
+    cac:Attachment
+      cbc:EmbeddedDocumentBinaryObject mimeCode="text/plain"
+  cac:Signature
+    cbc:ID
+    cbc:SignatureMethod
+  cac:AccountingSupplierParty
+    cac:Party
+      cac:PartyIdentification
+        cbc:ID schemeID="CRN"
+      cac:PostalAddress
+        cbc:StreetName
+        cbc:BuildingNumber
+        cbc:PlotIdentification
+        cbc:CitySubdivisionName
+        cbc:CityName
+        cbc:PostalZone
+        cbc:CountrySubentity
+        cac:Country
+          cbc:IdentificationCode
+      cac:PartyTaxScheme
+        cbc:CompanyID
+        cac:TaxScheme
+          cbc:ID
+      cac:PartyLegalEntity
+        cbc:RegistrationName
+  cac:AccountingCustomerParty
+    cac:Party
+      cac:PartyIdentification
+        cbc:ID schemeID="CRN"
+      cac:PostalAddress
+        cbc:StreetName
+        cbc:BuildingNumber
+        cbc:PlotIdentification
+        cbc:CitySubdivisionName
+        cbc:CityName
+        cbc:PostalZone
+        cbc:CountrySubentity
+        cac:Country
+          cbc:IdentificationCode
+      cac:PartyTaxScheme
+        cbc:CompanyID
+        cac:TaxScheme
+          cbc:ID
+      cac:PartyLegalEntity
+        cbc:RegistrationName
+  cac:Delivery
+    cbc:ActualDeliveryDate
+  cac:PaymentMeans
+    cbc:PaymentMeansCode
+    cbc:InstructionNote
+  cac:TaxTotal
+    cbc:TaxAmount currencyID="SAR"
+  cac:TaxTotal
+    cbc:TaxAmount currencyID="SAR"
+    cac:TaxSubtotal
+      cbc:TaxableAmount currencyID="SAR"
+      cbc:TaxAmount currencyID="SAR"
+      cac:TaxCategory
+        cbc:ID schemeAgencyID="6" schemeID="UN/ECE 5305"
+        cbc:Percent
+        cac:TaxScheme
+          cbc:ID schemeAgencyID="6" schemeID="UN/ECE 5153"
+  cac:LegalMonetaryTotal
+    cbc:LineExtensionAmount currencyID="SAR"
+    cbc:TaxExclusiveAmount currencyID="SAR"
+    cbc:TaxInclusiveAmount currencyID="SAR"
+    cbc:AllowanceTotalAmount currencyID="SAR"
+    cbc:PrepaidAmount currencyID="SAR"
+    cbc:PayableAmount currencyID="SAR"
+  cac:InvoiceLine
+    cbc:ID
+    cbc:InvoicedQuantity unitCode="PCE"
+    cbc:LineExtensionAmount currencyID="SAR"
+    cac:TaxTotal
+      cbc:TaxAmount currencyID="SAR"
+      cbc:RoundingAmount currencyID="SAR"
+    cac:Item
+      cbc:Name
+      cac:ClassifiedTaxCategory
+        cbc:ID
+        cbc:Percent
+        cac:TaxScheme
+          cbc:ID
+    cac:Price
+      cbc:PriceAmount currencyID="SAR"
+  cac:InvoiceLine
+    cbc:ID
+    cbc:InvoicedQuantity unitCode="PCE"
+    cbc:LineExtensionAmount currencyID="SAR"
+    cac:AllowanceCharge
+      cbc:ChargeIndicator
+      cbc:AllowanceChargeReason
+      cbc:Amount currencyID="SAR"
+    cac:TaxTotal
+      cbc:TaxAmount currencyID="SAR"
+      cbc:RoundingAmount currencyID="SAR"
+    cac:Item
+      cbc:Name
+      cac:ClassifiedTaxCategory
+        cbc:ID
+        cbc:Percent
+        cac:TaxScheme
+          cbc:ID
+    cac:Price
+      cbc:PriceAmount currencyID="SAR"

@@ -1,0 +1,111 @@
+{
+  "appName": "Fatoora Connect",
+  "tagline": "Connect your systems to ZATCA with ease",
+  "nav": {
+    "dashboard": "Home",
+    "invoices": "Invoices",
+    "units": "EGS units",
+    "keys": "API keys",
+    "webhooks": "Webhooks",
+    "docs": "Developer docs",
+    "settings": "Settings",
+    "onboarding": "ZATCA onboarding",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "billing": "Plan & usage"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "create": "Create",
+    "delete": "Delete",
+    "revoke": "Revoke key",
+    "copy": "Copy",
+    "copied": "Copied",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "retry": "Retry",
+    "search": "Search",
+    "reset": "Reset",
+    "confirm": "Confirm",
+    "download": "Download",
+    "send": "Send",
+    "signOut": "Sign out",
+    "refresh": "Refresh",
+    "open": "Open",
+    "edit": "Edit",
+    "resume": "Resume"
+  },
+  "lang": {
+    "switchTo": "العربية",
+    "label": "Language"
+  },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "viewer": "Viewer"
+  },
+  "viewerNotice": "You have read-only access. Ask an owner for the admin role to make changes.",
+  "env": {
+    "sandbox": "Sandbox",
+    "simulation": "Simulation",
+    "production": "Production",
+    "hint": "Environment of this organization"
+  },
+  "status": {
+    "draft": "Draft",
+    "validated": "Validated",
+    "signed": "Signed",
+    "submitting": "Submitting",
+    "submitted": "Submitted",
+    "cleared": "Cleared",
+    "reported": "Reported",
+    "rejected": "Rejected",
+    "error": "Error"
+  },
+  "type": {
+    "standard": "Standard (B2B)",
+    "simplified": "Simplified (B2C)"
+  },
+  "docType": {
+    "invoice": "Invoice",
+    "credit_note": "Credit note",
+    "debit_note": "Debit note"
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{pages}}",
+    "total": "{{count}} results"
+  },
+  "empty": {
+    "title": "Nothing here yet"
+  },
+  "errors": {
+    "network": "Could not reach the server. Check your connection or the server address and try again.",
+    "unknown": "Something went wrong. Please try again.",
+    "load": "Could not load the data.",
+    "forbidden": "You do not have permission for this action."
+  },
+  "validation": {
+    "required": "This field is required",
+    "vat": "The VAT number must be 15 digits and start and end with 3",
+    "crn": "The commercial registration number must be 10 digits",
+    "building": "The building number must be 4 digits",
+    "additional": "The additional number must be 4 digits",
+    "postal": "The postal code must be 5 digits",
+    "email": "Enter a valid email address",
+    "password": "The password must be at least 8 characters",
+    "otp": "The OTP is 6 digits",
+    "url": "Enter a valid URL starting with https://"
+  },
+  "currency": "SAR",
+  "notFound": {
+    "title": "Page not found",
+    "body": "The link you opened is wrong or has moved.",
+    "home": "Back to home"
+  },
+  "loading": "Loading…"
+}

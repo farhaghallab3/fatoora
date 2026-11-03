@@ -1,0 +1,67 @@
+{
+  "title": "Webhooks",
+  "description": "We send a signed (HMAC) notification to the URL you choose whenever an invoice changes state, so your system can update itself.",
+  "create": "Add webhook",
+  "events": {
+    "invoice_signed": "Invoice signed",
+    "invoice_cleared": "ZATCA cleared the invoice",
+    "invoice_reported": "Invoice reported",
+    "invoice_rejected": "ZATCA rejected the invoice",
+    "invoice_error": "Invoice could not be sent",
+    "invoice_reporting_deadline_approaching": "Reporting deadline approaching (24 h)",
+    "webhook_test": "Test message",
+    "usage_threshold": "Invoice quota threshold reached"
+  },
+  "allEvents": "All events",
+  "active": "Active",
+  "inactive": "Paused",
+  "test": "Send test",
+  "testOk": "The test message arrived (HTTP {{code}}).",
+  "testFailed": "The test message failed: {{reason}}",
+  "log": "Delivery log",
+  "hideLog": "Hide log",
+  "delete": "Delete",
+  "toggleOn": "Enable",
+  "toggleOff": "Pause",
+  "empty": {
+    "title": "No webhooks",
+    "body": "Add a URL that receives invoice events to keep your system informed.",
+    "cta": "Add your first webhook"
+  },
+  "createDialog": {
+    "title": "Add a webhook",
+    "url": "Receiving URL",
+    "urlHint": "Must start with https:// and be reachable from the internet.",
+    "description": "Description (optional)",
+    "events": "Events",
+    "eventsHint": "If you select nothing you receive every event.",
+    "submit": "Create"
+  },
+  "shown": {
+    "title": "Webhook created",
+    "label": "Signing secret"
+  },
+  "created": "The webhook was created.",
+  "deleteDialog": {
+    "title": "Delete this webhook?",
+    "body": "We stop sending events to {{url}}.",
+    "confirm": "Yes, delete"
+  },
+  "deleted": "The webhook was deleted.",
+  "deliveries": {
+    "title": "Latest deliveries",
+    "empty": "No events were sent yet.",
+    "event": "Event",
+    "status": "Status",
+    "http": "HTTP",
+    "attempts": "Attempts",
+    "time": "Time",
+    "next": "Next attempt",
+    "states": {
+      "pending": "Pending",
+      "success": "Delivered",
+      "failed": "Failed for good"
+    }
+  },
+  "loadFailed": "Could not load the webhooks."
+}

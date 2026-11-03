@@ -1,0 +1,38 @@
+[Unit]
+Description=Fatoora Connect - gunicorn (Django API)
+After=network.target postgresql.service redis-server.service
+Wants=postgresql.service redis-server.service
+
+[Service]
+Type=notify
+User=fatoora
+Group=fatoora
+WorkingDirectory=/srv/fatoora-connect
+EnvironmentFile=/srv/fatoora-connect/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+# /run/fatoora is created by systemd. The group is fatoora; nginx (www-data) is a member of that group.
+RuntimeDirectory=fatoora
+RuntimeDirectoryMode=0750
+# Sized for 2 OCPU: 3 workers x 2 threads. Most time is spent waiting on the database / ZATCA, so threads help.
+# --timeout 120: onboarding and clearance calls to ZATCA can be slow. --max-requests recycles workers (memory leaks).
+ExecStart=/srv/fatoora-connect/.venv/bin/gunicorn config.wsgi:application \
+    --bind unix:/run/fatoora/gunicorn.sock \
+    --umask 0117 \
+    --workers 3 --threads 2 --worker-class gthread \
+    --timeout 120 --graceful-timeout 30 --keep-alive 5 \
+    --max-requests 1000 --max-requests-jitter 100 \
+    --access-logfile - --error-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+KillMode=mixed
+TimeoutStopSec=40
+# Basic hardening (the app only needs its own directory and the socket)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/fatoora-connect /run/fatoora
+
+[Install]
+WantedBy=multi-user.target

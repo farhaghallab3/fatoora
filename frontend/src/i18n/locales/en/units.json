@@ -1,0 +1,34 @@
+{
+  "title": "EGS units",
+  "description": "Each unit is a system or device that issues invoices for your organization, with its own certificate and invoice counter.",
+  "add": "Add unit",
+  "columns": {
+    "name": "Unit",
+    "types": "Types",
+    "status": "Onboarding",
+    "certificate": "Certificate expires",
+    "counter": "Last invoice number"
+  },
+  "types": { "both": "Standard and simplified", "standard_only": "Standard only", "simplified_only": "Simplified only" },
+  "status": {
+    "not_started": "Not started",
+    "csr_generated": "Request generated",
+    "compliance_csid": "Compliance CSID",
+    "compliance_checked": "Checks passed",
+    "production_csid": "Connected",
+    "failed": "Stuck"
+  },
+  "paused": "Queue paused",
+  "expired": "Expired",
+  "daysLeft": "in {{days}} day(s)",
+  "continue": "Continue onboarding",
+  "open": "View",
+  "empty": {
+    "title": "No units yet",
+    "body": "Create your first EGS unit and connect it to ZATCA to start sending invoices.",
+    "cta": "Start onboarding"
+  },
+  "loadFailed": "Could not load the units.",
+  "resume": "Resume queue",
+  "resumed": "The queue was resumed."
+}

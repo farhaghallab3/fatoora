@@ -1,0 +1,27 @@
+{
+  "title": "API keys",
+  "description": "Your systems (ERP, POS, store) use these keys to send invoices. A key is shown only once, when it is created.",
+  "create": "Create key",
+  "columns": { "name": "Name", "key": "Key", "mode": "Mode", "lastUsed": "Last used", "created": "Created", "status": "Status" },
+  "mode": { "test": "Test", "live": "Live" },
+  "neverUsed": "Never used",
+  "active": "Active",
+  "revoked": "Revoked",
+  "empty": { "title": "No keys yet", "body": "Create a key to start sending invoices from your system.", "cta": "Create your first key" },
+  "createDialog": {
+    "title": "Create an API key",
+    "name": "Key name",
+    "namePlaceholder": "e.g. ERP, Jeddah branch",
+    "hint": "A name that helps you remember where this key is used.",
+    "submit": "Create"
+  },
+  "shown": { "title": "Key created", "label": "API key" },
+  "created": "The key was created.",
+  "revokeDialog": {
+    "title": "Revoke this key?",
+    "body": "The key “{{name}}” stops working immediately and every request using it is refused. This cannot be undone.",
+    "confirm": "Yes, revoke it"
+  },
+  "revoked_ok": "The key was revoked.",
+  "loadFailed": "Could not load the keys."
+}

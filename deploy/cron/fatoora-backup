@@ -1,0 +1,5 @@
+# Nightly database backup at 03:00 server time (installed to /etc/cron.d/fatoora-backup by setup_server.sh).
+# Output goes to /var/log/fatoora-backup.log. Keeps 14 days; see deploy/scripts/backup_db.sh.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 3 * * * root /srv/fatoora-connect/deploy/scripts/backup_db.sh >> /var/log/fatoora-backup.log 2>&1

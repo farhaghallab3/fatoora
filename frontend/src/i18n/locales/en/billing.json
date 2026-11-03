@@ -1,0 +1,60 @@
+{
+  "title": "Plan & usage",
+  "description": "Your current plan, this month's usage and the limits of your account. Upgrades and renewals are handled manually by our sales team.",
+  "current": {
+    "plan": "Current plan",
+    "status": {
+      "trial": "Trial",
+      "active": "Active",
+      "past_due": "Past due",
+      "cancelled": "Cancelled"
+    },
+    "free": "Free - sandbox and simulation only",
+    "renews": "Ends on {{date}}",
+    "noPeriod": "No end date",
+    "needPaid": "The production environment needs an active paid plan."
+  },
+  "usage": {
+    "title": "Invoices signed this month",
+    "of": "of {{quota}}",
+    "remaining": "{{count}} invoices left",
+    "resets": "The quota resets on {{date}}",
+    "aria": "Share of the monthly quota used"
+  },
+  "limits": {
+    "title": "Account limits",
+    "egs_units": "EGS units",
+    "api_keys": "Active API keys",
+    "webhooks": "Webhooks"
+  },
+  "plans": {
+    "title": "Compare plans",
+    "name": "Plan",
+    "price": "Monthly price",
+    "priceYearly": "Yearly price",
+    "quota": "Invoices / month",
+    "units": "EGS units",
+    "keys": "API keys",
+    "hooks": "Webhooks",
+    "free": "Free",
+    "sar": "SAR",
+    "yourPlan": "Your plan",
+    "request": "Request this plan",
+    "env": "Environments",
+    "envSandbox": "Sandbox and simulation",
+    "envAll": "Sandbox, simulation and production"
+  },
+  "upgrade": {
+    "button": "Upgrade plan",
+    "hint": "WhatsApp opens with a ready message that includes your company name and VAT number.",
+    "noNumber": "The sales number is not configured yet. Please contact support.",
+    "message": "Hello, I would like to upgrade my Fatoora Connect plan.\nCompany: {{name}}\nVAT number: {{vat}}",
+    "messagePlan": "\nRequested plan: {{plan}}"
+  },
+  "banner": {
+    "warn": "You have used {{percent}}% of this month's invoice quota ({{used}} of {{quota}}).",
+    "full": "This month's invoice quota ({{quota}}) is used up. New invoices cannot be signed until it resets or you upgrade. Invoices that are already signed are still sent to ZATCA as usual.",
+    "cta": "Plan & usage"
+  },
+  "loadError": "Could not load plan data"
+}

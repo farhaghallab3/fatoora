@@ -1,0 +1,37 @@
+{
+  "title": "Developer docs",
+  "description": "Copy-paste examples for sending an invoice from your system. The examples use your server address and key automatically.",
+  "setup": {
+    "title": "Set up the examples",
+    "baseUrl": "Server address",
+    "apiKey": "API key",
+    "apiKeyHint": "Your full key is shown only once, when it is created. Paste it here to fill the examples (we do not store it), or leave the placeholder.",
+    "getKey": "Create a key"
+  },
+  "send": {
+    "title": "Send an invoice",
+    "intro": "Post the invoice as JSON to /api/v1/invoices/. We validate it, sign it and send it to ZATCA automatically, and return its status right away. Sending the same external_id again returns the original invoice and never creates a duplicate.",
+    "notes": [
+      "Amounts are strings with two decimals. We recalculate the totals and reject any mismatch.",
+      "A standard (B2B) invoice needs the full buyer details in buyer.",
+      "Use \"auto_submit\": false to only store the invoice without sending it to ZATCA."
+    ],
+    "curl": "cURL",
+    "php": "PHP (Laravel)",
+    "csharp": "C#",
+    "python": "Python"
+  },
+  "status": {
+    "title": "Follow the invoice status",
+    "intro": "Ask for the invoice by its uuid, or receive the status automatically through webhooks.",
+    "states": "States: validated, then signed, then submitting, then reported (simplified) or cleared (standard), or rejected when ZATCA refuses it, or error when ZATCA cannot be reached."
+  },
+  "webhooks": {
+    "title": "Verify the webhook signature",
+    "intro": "Every event carries the header X-Fatoora-Signature: sha256=<HMAC-SHA256 of the raw body with the webhook secret>. Verify it before you process the message and compare in constant time.",
+    "php": "PHP (Laravel)",
+    "python": "Python",
+    "manage": "Manage webhooks"
+  },
+  "copy": "Copy code"
+}
