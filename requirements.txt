@@ -12,3 +12,4 @@ lxml>=5
 django-cors-headers>=4.4
 gunicorn>=23
 sentry-sdk>=2.19
+packaging>=24  # imported by kombu's Redis transport (Celery); it must not depend on a dev tool installing it

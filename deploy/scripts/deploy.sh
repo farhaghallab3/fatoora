@@ -42,6 +42,11 @@ step "Python environment"
 as_app "$APP_DIR/.venv/bin/pip" install --quiet --upgrade pip
 as_app "$APP_DIR/.venv/bin/pip" install --quiet -r "$APP_DIR/requirements.txt"
 
+step "Runtime imports (fails early if a dependency is missing from requirements.txt)"
+# Imports what the services load lazily, e.g. kombu.transport.redis. Catches modules that only a dev tool installed.
+as_app env "DJANGO_SETTINGS_MODULE=config.settings.prod" "$APP_DIR/.venv/bin/python" -c "import kombu.transport.redis"
+as_app env "DJANGO_SETTINGS_MODULE=config.settings.prod" "$APP_DIR/.venv/bin/python" "$APP_DIR/deploy/scripts/check_imports.py"
+
 step "Database migrations"
 manage migrate --noinput
 

@@ -34,7 +34,8 @@ def run_django(args, log_dir=None, **env_overrides):
     # A clean environment: nothing from the developer's shell or .env may leak into the production settings under test.
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "TEMP", "TMP", "HOME", "USERPROFILE", "LOCALAPPDATA", "APPDATA")}
     env.update(PROD_ENV | {"FIELD_ENCRYPTION_KEY": Fernet.generate_key().decode(), "LOG_DIR": str(log_dir)} | env_overrides)
-    return subprocess.run([sys.executable, "manage.py", *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
+    command = [sys.executable, *args] if args[0].endswith(".py") else [sys.executable, "manage.py", *args]
+    return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True, timeout=120)
 
 
 # --- /api/health/ -----------------------------------------------------------------------------------------
@@ -136,3 +137,10 @@ def test_production_refuses_the_default_admin_path(admin_url):
 def test_production_refuses_to_start_without_hostnames():
     result = run_django(["check"], DOMAIN_API="")
     assert result.returncode != 0 and "DOMAIN_API" in result.stderr
+
+
+def test_runtime_imports_script_passes():
+    """deploy/scripts/check_imports.py is what deploy.sh runs after pip install; it must work and import everything."""
+    result = run_django([str(ROOT / "deploy" / "scripts" / "check_imports.py")])
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "runtime imports OK" in result.stdout
