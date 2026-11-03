@@ -285,6 +285,16 @@ class InvoiceLineInputSerializer(serializers.Serializer):
         return attrs
 
 
+class DemoInvoiceSerializer(serializers.Serializer):
+    """What the dashboard's "Send test invoice" form sends: the unit, the type, the lines and (standard only) the buyer.
+    Everything else (ids, date, totals) is generated on the server; see services/demo.py."""
+
+    egs_unit_id = serializers.IntegerField(required=False, allow_null=True)
+    invoice_type = serializers.ChoiceField(choices=Invoice.InvoiceType.choices)
+    buyer = BuyerSerializer(required=False, allow_null=True)
+    lines = InvoiceLineInputSerializer(many=True, allow_empty=False, max_length=20)
+
+
 class InvoiceCreateSerializer(serializers.Serializer):
     """The JSON payload an external system sends to create an invoice."""
 
@@ -544,6 +554,7 @@ class InvoiceListSerializer(serializers.ModelSerializer):
             "payable_amount",
             "tax_amount",
             "status",
+            "is_demo",
             "created_at",
             "updated_at",
         ]
@@ -576,6 +587,7 @@ class InvoiceDetailSerializer(InvoiceListSerializer):
             "signed_at",
             "submit_requested_at",
             "submit_disabled",
+            "is_demo",
             "submitted_at",
             "zatca_status",
             "zatca_warnings",

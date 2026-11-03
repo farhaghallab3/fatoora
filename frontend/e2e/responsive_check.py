@@ -38,6 +38,7 @@ ORG = {
     "province": "Riyadh Region", "postal_code": "12345", "country_code": "SA", "short_address": "RRRD2929", "industry": "Wholesale trade", "environment": "simulation",
 }
 NOW = "2026-11-03T10:15:00Z"
+STATE = {"environment": "simulation"}  # switched per page by run()
 
 
 def page_of(items):
@@ -115,16 +116,17 @@ BILLING = {
 
 
 def api_response(method: str, path: str, query: str):
+    environment = STATE["environment"]
     if path == "/auth/me/":
-        return ME
+        return {**ME, "organizations": [{**ME_ORG, "environment": environment}]}
     if path == "/organization/":
-        return ORG
+        return {**ORG, "environment": environment}
     if path == "/dashboard/stats/":
         return STATS
     if path == "/billing/":
         return BILLING
     if path == "/invoices/":
-        return {**page_of([list_item(i, STATUSES[i - 1]) for i in range(1, 9)]), "count": 120, "next": f"{API}/api/v1/invoices/?page=2"}
+        return {**page_of([{**list_item(i, STATUSES[i - 1]), "is_demo": i in (1, 2)} for i in range(1, 9)]), "count": 120, "next": f"{API}/api/v1/invoices/?page=2"}
     if re.fullmatch(r"/invoices/[^/]+/", path):
         return DETAIL
     if path == "/egs-units/":
@@ -174,7 +176,19 @@ def open_webhook_modal(page: Page):
     page.wait_for_timeout(400)
 
 
-# name, path, authenticated, optional action after load
+def open_demo_modal(page: Page, standard: bool = False):
+    page.get_by_role("button", name=re.compile(r"Send test invoice|إرسال فاتورة تجريبية")).first.click()
+    page.wait_for_timeout(500)
+    if standard:
+        page.get_by_role("dialog").locator("select").first.select_option("standard")
+        page.wait_for_timeout(300)
+
+
+def open_demo_modal_standard(page: Page):
+    open_demo_modal(page, standard=True)
+
+
+# name, path, authenticated, optional action after load, environment of the mocked organization
 PAGES = [
     ("login", "/login", False, None),
     ("register", "/register", False, None),
@@ -190,6 +204,14 @@ PAGES = [
     ("docs", "/docs", True, None),
     ("billing", "/billing", True, None),
     ("settings", "/settings", True, None),
+    # the sandbox VAT banner (text on top, button full width below on phones), the sandbox Settings form (VAT + CRN editable)
+    ("dashboard-sandbox", "/", True, None, "sandbox"),
+    ("onboarding-sandbox", "/onboarding/2", True, None, "sandbox"),
+    ("settings-sandbox", "/settings", True, None, "sandbox"),
+    ("invoices-sandbox", "/invoices", True, None, "sandbox"),
+    # "Send test invoice": the modal for both invoice types
+    ("demo-modal", "/invoices", True, open_demo_modal, "sandbox"),
+    ("demo-modal-standard", "/invoices", True, open_demo_modal_standard, "sandbox"),
 ]
 
 # Elements that stick out of the viewport and are NOT inside an element that scrolls horizontally by itself.
@@ -227,7 +249,8 @@ def run(args) -> int:
             for width in widths:
                 height = 844 if width < 768 else 900
                 context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1, has_touch=width < 768)  # no is_mobile: a mobile layout viewport grows with overflowing content and would hide the bug
-                for name, path, authed, action in pages:
+                for name, path, authed, action, *env in pages:
+                    STATE["environment"] = env[0] if env else "simulation"
                     context.add_init_script(
                         f"try {{ localStorage.setItem('fc_lang', '{lang}'); " + ("localStorage.setItem('fc_access','a'); localStorage.setItem('fc_refresh','r'); localStorage.setItem('fc_org','1');" if authed else "localStorage.removeItem('fc_access'); localStorage.removeItem('fc_refresh');") + " } catch (e) {}"
                     )

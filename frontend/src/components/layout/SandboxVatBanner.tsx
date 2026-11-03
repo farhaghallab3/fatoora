@@ -28,14 +28,14 @@ export function SandboxVatBanner({ className = '' }: { className?: string }) {
   if (!organization || !sandboxVatMismatch(organization)) return null
   return (
     <Notice tone="warning" className={className}>
-      <div role="status" data-testid="sandbox-vat-banner" className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
+      <div role="status" data-testid="sandbox-vat-banner" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 sm:flex-1">
           <p className="font-semibold">{t('common.sandboxVat.title')}</p>
           <p className="mt-1">{t('common.sandboxVat.body', { vat: organization.vat_number, test: SANDBOX_TEST_VAT })}</p>
           <p className="mt-1 text-xs opacity-80">{t('common.sandboxVat.next')}</p>
         </div>
         {canWrite && (
-          <Button variant="secondary" loading={switchToTestVat.isPending} onClick={() => switchToTestVat.mutate()}>
+          <Button variant="secondary" className="w-full shrink-0 sm:w-auto" loading={switchToTestVat.isPending} onClick={() => switchToTestVat.mutate()}>
             {t('common.sandboxVat.action')}
           </Button>
         )}

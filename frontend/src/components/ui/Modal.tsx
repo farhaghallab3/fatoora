@@ -48,7 +48,7 @@ export function Modal({ title, children, onClose, footer, dismissible = true, si
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
         </div>
         <div className="px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
+        {footer && <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50 px-5 py-3">{footer}</div>}
       </div>
     </div>
   )

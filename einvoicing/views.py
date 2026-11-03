@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.errors import bilingual
-from core.exceptions import Conflict
+from core.exceptions import BilingualAPIException, Conflict
 from tenants.mixins import OrganizationScopedMixin
 from tenants.permissions import OrganizationAdminPermission, OrganizationPermission
 
@@ -18,6 +18,7 @@ from billing import services as billing
 from . import services
 from .models import EGSUnit, Invoice, WebhookEndpoint
 from .services import dashboard as dashboard_service
+from .services import demo as demo_service
 from .services import onboarding as onboarding_service
 from .services import signing as signing_service
 from .services import submission as submission_service
@@ -35,6 +36,7 @@ from .serializers import (
     GenerateCSRRequestSerializer,
     GenerateCSRResponseSerializer,
     OnboardingStatusSerializer,
+    DemoInvoiceSerializer,
     InvoiceCreateSerializer,
     InvoiceDetailSerializer,
     InvoiceListSerializer,
@@ -265,7 +267,7 @@ class InvoiceViewSet(
 
     def get_permissions(self):
         permissions = super().get_permissions()
-        if self.action == "retry":  # dashboard owner/admin only; API keys never pass
+        if self.action in ("retry", "demo"):  # dashboard owner/admin only; API keys never pass
             permissions.append(OrganizationAdminPermission())
         return permissions
 
@@ -332,6 +334,31 @@ class InvoiceViewSet(
         return self._invoice_response(
             invoice, created=created, auto_sign=data["auto_sign"] or auto_submit, auto_submit=auto_submit
         )
+
+    @extend_schema(
+        tags=["invoices"],
+        request=DemoInvoiceSerializer,
+        responses={201: InvoiceDetailSerializer, 403: OpenApiResponse(description="Production organization, or not owner/admin.")},
+        summary="Send a test invoice (sandbox / simulation, owner/admin)",
+        description=(
+            "Builds a sample invoice from the given lines (ids, date and totals are generated) and sends it through the same "
+            "path as `POST /invoices/`: validation, signing, queueing for ZATCA. It is flagged `is_demo` and counts toward usage."
+        ),
+    )
+    @action(detail=False, methods=["post"], url_path="demo")
+    def demo(self, request):
+        organization = self.get_organization()
+        if organization.environment not in demo_service.DEMO_ENVIRONMENTS:
+            raise BilingualAPIException("demo_not_available", status_code=status.HTTP_403_FORBIDDEN)
+        form = DemoInvoiceSerializer(data=request.data)
+        form.is_valid(raise_exception=True)
+        payload = demo_service.build_payload(organization, form.validated_data)
+        serializer = InvoiceCreateSerializer(data=payload, context=self.get_serializer_context())
+        serializer.is_valid(raise_exception=True)  # the same validation as an API invoice
+        if not signing_service.is_onboarded(serializer.validated_data["egs_unit"]):
+            raise Conflict("egs_unit_not_onboarded")  # no stray, unsignable demo invoice is left behind
+        invoice, created = services.create_invoice(organization, serializer.validated_data, raw_payload=payload, is_demo=True)
+        return self._invoice_response(invoice, created=created, auto_sign=True, auto_submit=True)
 
     def _invoice_response(self, invoice, created: bool, auto_sign: bool = False, auto_submit: bool = False):
         signing_error = None

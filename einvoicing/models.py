@@ -193,6 +193,9 @@ class Invoice(models.Model):
     submit_requested_at = models.DateTimeField(
         null=True, blank=True, help_text="Set when the client asked for submission (auto_submit or /submit/)."
     )
+    is_demo = models.BooleanField(
+        default=False, help_text="Created with the dashboard's 'Send test invoice' (sandbox / simulation only)."
+    )
     submit_disabled = models.BooleanField(
         default=False,
         help_text="The client opted out of automatic submission (auto_submit=false / sign with submit=false). "

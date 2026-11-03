@@ -66,7 +66,7 @@ def find_existing_invoice(organization, external_id) -> Invoice | None:
     return Invoice.objects.filter(organization=organization, external_id=external_id).first()
 
 
-def create_invoice(organization, data: dict, raw_payload: dict) -> tuple[Invoice, bool]:
+def create_invoice(organization, data: dict, raw_payload: dict, *, is_demo: bool = False) -> tuple[Invoice, bool]:
     """Save a validated payload as Invoice + lines with status "validated".
 
     Idempotent on (organization, external_id): returns (invoice, created). If a concurrent
@@ -102,6 +102,7 @@ def create_invoice(organization, data: dict, raw_payload: dict) -> tuple[Invoice
                 status=Invoice.Status.VALIDATED,
                 submit_disabled=data.get("auto_submit") is False,  # explicit opt-out at creation
                 raw_payload=raw_payload,
+                is_demo=is_demo,
                 **totals.as_dict(),
             )
             InvoiceLine.objects.bulk_create(

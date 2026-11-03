@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, ArrowRight, Check, Download, RotateCcw, Send, X } from 'lucide-react'
 import * as services from '../api/services'
+import { DemoBadge } from '../components/ui/DemoBadge'
 import { ZatcaMessageText } from '../components/ui/ZatcaMessageText'
 import type { InvoiceDetail, InvoiceStatus, ZatcaMessage } from '../api/types'
 import { useAuth } from '../auth/useAuth'
@@ -131,7 +132,7 @@ export default function InvoiceDetailPage() {
         {t('invoices.detail.back')}
       </Link>
       <PageHeader
-        title={<span className="ltr inline-flex items-center gap-3">{invoice.invoice_number}<StatusBadge status={invoice.status} /></span>}
+        title={<span className="ltr inline-flex items-center gap-3">{invoice.invoice_number}{invoice.is_demo && <DemoBadge />}<StatusBadge status={invoice.status} /></span>}
         description={`${t(`common.docType.${invoice.document_type}`)} · ${t(`common.type.${invoice.invoice_type}`)}`}
         actions={
           <>

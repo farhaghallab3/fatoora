@@ -208,6 +208,7 @@ export interface InvoiceListItem {
   payable_amount: string
   tax_amount: string
   status: InvoiceStatus
+  is_demo?: boolean
   created_at: string
   updated_at: string
 }
@@ -235,6 +236,14 @@ export interface InvoiceDetail extends InvoiceListItem {
   links: { self: string; xml: string | null; cleared_xml: string | null }
   lines: InvoiceLine[]
   submissions: Submission[]
+  /** Only in the answer to create / demo: signing failed but the invoice was saved. */
+  signing_error?: BilingualError
+}
+export interface DemoInvoiceInput {
+  invoice_type: InvoiceType
+  egs_unit_id: number
+  lines: { name: string; quantity: string; unit_price: string; tax_category: 'S' }[]
+  buyer?: Record<string, string>
 }
 export interface InvoiceFilters {
   status?: string

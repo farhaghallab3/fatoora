@@ -178,6 +178,10 @@ CATALOG: dict[str, tuple[str, str]] = {
         "الرقم الضريبي لهذه المنشأة يخص مجموعة ضريبية (الرقم الحادي عشر هو 1). أدخل رقم التعريف الضريبي المكوّن من "
         "10 أرقام للعضو في المجموعة الذي يستخدم وحدة الفوترة هذه، ثم أعد المحاولة.",
     ),
+    "demo_not_available": (
+        "Test invoices can only be sent in the sandbox and simulation environments, never in production.",
+        "الفواتير التجريبية متاحة في بيئتي التجربة والمحاكاة فقط، وليس في بيئة الإنتاج.",
+    ),
     "vat_locked": (
         "The VAT number is tied to the company's ZATCA certificate and cannot be changed outside the sandbox. "
         "Contact support if it was entered wrongly.",

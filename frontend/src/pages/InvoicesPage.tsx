@@ -2,10 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { FileText } from 'lucide-react'
+import { FileText, FlaskConical } from 'lucide-react'
 import * as services from '../api/services'
 import type { InvoiceFilters } from '../api/types'
+import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/Button'
+import { DemoBadge } from '../components/ui/DemoBadge'
+import { DemoInvoiceModal } from '../features/invoices/DemoInvoiceModal'
+import { canSendDemo } from '../lib/demo'
 import { Card, EmptyState, ErrorBanner, PageHeader, Skeleton } from '../components/ui/Card'
 import { SelectField, TextField } from '../components/ui/Field'
 import { Pagination } from '../components/ui/Pagination'
@@ -19,6 +23,9 @@ export default function InvoicesPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Lang
   const navigate = useNavigate()
+  const { organization, canWrite } = useAuth()
+  const [demoOpen, setDemoOpen] = useState(false)
+  const showDemo = canSendDemo(organization, canWrite) // owner/admin, sandbox or simulation only
   const [params, setParams] = useSearchParams()
   const page = Number(params.get('page') ?? '1') || 1
   const filters: InvoiceFilters = { page }
@@ -53,7 +60,12 @@ export default function InvoicesPage() {
 
   return (
     <>
-      <PageHeader title={t('invoices.title')} description={t('invoices.description')} />
+      <PageHeader
+        title={t('invoices.title')}
+        description={t('invoices.description')}
+        actions={showDemo && <Button variant="secondary" icon={<FlaskConical className="size-4" />} onClick={() => setDemoOpen(true)}>{t('invoices.demo.button')}</Button>}
+      />
+      {demoOpen && showDemo && <DemoInvoiceModal onClose={() => setDemoOpen(false)} />}
       <Card className="mb-4 p-4">
         <form onSubmit={apply} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <TextField className="lg:col-span-2" label={t('invoices.filters.search')} placeholder={t('invoices.filters.searchPlaceholder')} value={draft.search} onChange={(e) => setDraft({ ...draft, search: e.target.value })} />
@@ -87,7 +99,7 @@ export default function InvoicesPage() {
                   <li key={invoice.uuid}>
                     <Link to={`/invoices/${invoice.uuid}`} className="block space-y-1.5 px-4 py-3.5 hover:bg-slate-50">
                       <div className="flex items-start justify-between gap-3">
-                        <span className="ltr min-w-0 break-all text-start font-semibold text-accent-800">{invoice.invoice_number}</span>
+                        <span className="ltr min-w-0 break-all text-start font-semibold text-accent-800">{invoice.invoice_number}{invoice.is_demo && <> <DemoBadge /></>}</span>
                         <span className="shrink-0"><StatusBadge status={invoice.status} /></span>
                       </div>
                       <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -119,6 +131,7 @@ export default function InvoicesPage() {
                       <tr key={invoice.uuid} onClick={() => navigate(`/invoices/${invoice.uuid}`)} className="cursor-pointer hover:bg-slate-50">
                         <td className="px-4 py-3.5">
                           <Link to={`/invoices/${invoice.uuid}`} onClick={(e) => e.stopPropagation()} className="ltr block text-start font-semibold text-accent-800 hover:underline">{invoice.invoice_number}</Link>
+                          {invoice.is_demo && <DemoBadge />}
                           <span className="ltr block text-start text-xs text-slate-400">{invoice.external_id}</span>
                         </td>
                         <td className="px-4 py-3.5 text-slate-600">

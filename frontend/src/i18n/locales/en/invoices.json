@@ -42,7 +42,14 @@
     "duplicate": "ZATCA answered that it already had this invoice; we treated it as success.",
     "timeline": "Invoice journey",
     "lines": "Lines",
-    "line": { "name": "Item", "qty": "Qty", "price": "Unit price", "discount": "Discount", "tax": "VAT", "total": "Total" },
+    "line": {
+      "name": "Item",
+      "qty": "Qty",
+      "price": "Unit price",
+      "discount": "Discount",
+      "tax": "VAT",
+      "total": "Total"
+    },
     "totals": {
       "net": "Lines total",
       "allowance": "Invoice discount",
@@ -64,8 +71,19 @@
     "clearedXml": "Cleared XML (from ZATCA)",
     "clearedHelp": "This is the file the buyer must receive for standard invoices.",
     "attemptsTable": "Submission attempts",
-    "attempt": { "n": "#", "endpoint": "Endpoint", "outcome": "Outcome", "http": "HTTP", "time": "Time", "duration": "Duration" },
-    "endpoints": { "clearance": "Clearance", "reporting": "Reporting", "compliance": "Compliance" },
+    "attempt": {
+      "n": "#",
+      "endpoint": "Endpoint",
+      "outcome": "Outcome",
+      "http": "HTTP",
+      "time": "Time",
+      "duration": "Duration"
+    },
+    "endpoints": {
+      "clearance": "Clearance",
+      "reporting": "Reporting",
+      "compliance": "Compliance"
+    },
     "outcomes": {
       "in_flight": "In flight",
       "accepted": "Accepted",
@@ -94,5 +112,44 @@
       "downloadFailed": "Could not download the file."
     },
     "submitDisabled": "You chose not to submit this invoice automatically."
+  },
+  "demo": {
+    "button": "Send test invoice",
+    "badge": "Demo",
+    "title": "Send a test invoice",
+    "intro": "The invoice is created, signed and sent to ZATCA exactly like an invoice sent through the API, and it counts toward your plan's usage. For testing and demos only.",
+    "type": "Invoice type",
+    "simplified": "Simplified (B2C)",
+    "standard": "Standard (B2B)",
+    "unit": "EGS unit",
+    "chooseUnit": "Choose an EGS unit",
+    "unitRequired": "Choose an EGS unit",
+    "noUnit": "There is no onboarded EGS unit that supports this type. Finish the ZATCA onboarding first.",
+    "goOnboarding": "ZATCA onboarding",
+    "lines": "Lines",
+    "itemName": "Item name",
+    "qty": "Quantity",
+    "price": "Unit price",
+    "addLine": "Add a line",
+    "removeLine": "Remove the line",
+    "qtyInvalid": "The quantity must be greater than zero",
+    "priceInvalid": "Enter a valid price",
+    "vatNote": "All lines carry 15% VAT. Amounts are calculated automatically.",
+    "buyer": "Buyer details",
+    "buyerNote": "A standard invoice needs a buyer with a full address. These are valid sample details; you can edit them.",
+    "buyerFields": {
+      "name": "Buyer name",
+      "vat_number": "Buyer VAT number",
+      "street": "Street",
+      "building_number": "Building number",
+      "additional_number": "Additional number",
+      "district": "District",
+      "city": "City",
+      "province": "Region",
+      "postal_code": "Postal code"
+    },
+    "submit": "Send",
+    "sent": "The test invoice was sent. Follow its status here.",
+    "signingFailed": "The invoice was saved but could not be signed."
   }
 }

@@ -4,6 +4,7 @@ import type {
   APIKeyCreated,
   Billing,
   ComplianceResponse,
+  DemoInvoiceInput,
   DashboardStats,
   EGSUnit,
   InvoiceDetail,
@@ -37,6 +38,8 @@ export const listInvoices = (filters: InvoiceFilters) =>
   data(api.get<Page<InvoiceListItem>>('/invoices/', { params: Object.fromEntries(Object.entries(filters).filter(([, v]) => v !== undefined && v !== '')) }))
 export const getInvoice = (uuid: string) => data(api.get<InvoiceDetail>(`/invoices/${uuid}/`))
 export const submitInvoice = (uuid: string) => data(api.post<{ status: string }>(`/invoices/${uuid}/submit/`))
+/** "Send test invoice" (sandbox / simulation, owner/admin): built and sent through the same path as an API invoice. */
+export const sendDemoInvoice = (body: DemoInvoiceInput) => data(api.post<InvoiceDetail>('/invoices/demo/', body))
 export const retryInvoice = (uuid: string) => data(api.post<{ status: string }>(`/invoices/${uuid}/retry/`))
 
 /** The XML endpoints need the JWT header, so a plain link cannot be used: fetch as a blob and save it. */
